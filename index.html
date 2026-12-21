@@ -211,6 +211,107 @@
     input[type="date"] {
       color-scheme: dark;
     }
+
+    /* Fixed-size Games list Queue & Open buttons — instant static CSS (zero reflow/FOUC) */
+    .games-actions-col {
+      width: 184px;
+      min-width: 184px;
+      max-width: 184px;
+    }
+
+    .games-acc-col {
+      width: 164px;
+      min-width: 164px;
+    }
+
+    .queue-btn {
+      box-sizing: border-box;
+      width: 104px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 0.5rem;
+      border-width: 1px;
+      border-style: solid;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .queue-btn-queue {
+      background-color: rgba(14, 165, 233, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .queue-btn-queue:hover {
+      background-color: rgba(14, 165, 233, 0.35);
+    }
+
+    .queue-btn-requeue {
+      background-color: rgba(139, 92, 246, 0.2);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #ddd6fe;
+      font-weight: 600;
+    }
+
+    .queue-btn-requeue:hover {
+      background-color: rgba(139, 92, 246, 0.35);
+    }
+
+    .queue-btn-running {
+      background-color: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .queue-btn-running:hover {
+      background-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .queue-btn-queued {
+      background-color: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    .queue-btn-queued:hover {
+      background-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .games-open-btn {
+      box-sizing: border-box;
+      width: 54px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 0.5rem;
+      background-color: #a86228;
+      color: #ffffff;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .games-open-btn:hover {
+      background-color: #c2793c;
+    }
   </style>
 </head>
 
@@ -358,7 +459,8 @@
 
   <!-- TOP CONTROL BAR -->
   <header class="bg-obsidian-900/95 border-b border-slate-800/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
+    <div
+      class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
       <!-- Brand + Engine Version Selector -->
       <div class="flex items-center gap-3">
         <div
@@ -367,20 +469,23 @@
           <!-- Custom Chess Rook / Takeaway Coffee Cup Icon -->
           <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Subtle rising coffee steam -->
-            <path d="M13.5 2.7c0-.7.7-1.1.7-1.7M18.5 2.7c0-.7.7-1.1.7-1.7" stroke="#f5e6d3" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+            <path d="M13.5 2.7c0-.7.7-1.1.7-1.7M18.5 2.7c0-.7.7-1.1.7-1.7" stroke="#f5e6d3" stroke-width="1.2"
+              stroke-linecap="round" opacity="0.7" />
             <!-- Rook battlements forming takeaway lid crown -->
             <path d="M7.2 8.2V4.8h3.4v1.9h3.7V4.8h3.4v1.9h3.7V4.8h3.4v3.4H7.2Z" fill="#faf3e8" />
             <!-- Overhanging takeaway cup lid rim -->
             <rect x="5.6" y="7.8" width="20.8" height="3.2" rx="1.4" fill="#efe2cf" stroke="#3a2517" stroke-width="1" />
             <!-- Tapered takeaway coffee cup / rook tower body -->
-            <path d="M8.3 11h15.4l-2.3 15.8H10.6L8.3 11Z" fill="#faf3e8" stroke="#3a2517" stroke-width="1" stroke-linejoin="round" />
+            <path d="M8.3 11h15.4l-2.3 15.8H10.6L8.3 11Z" fill="#faf3e8" stroke="#3a2517" stroke-width="1"
+              stroke-linejoin="round" />
             <!-- Kraft coffee sleeve around middle -->
             <path d="M9.1 15.6h13.8l-.85 6.2H9.95l-.85-6.2Z" fill="#b86b35" stroke="#3a2517" stroke-width="0.9" />
             <!-- Small embossed emblem on sleeve -->
             <circle cx="16" cy="18.7" r="2.1" fill="#faf3e8" opacity="0.92" />
             <path d="M16 17.5v2.4M14.9 18.7h2.2" stroke="#8a4d1d" stroke-width="1.1" stroke-linecap="round" />
             <!-- Rook plinth / cup base -->
-            <rect x="9.3" y="26.5" width="13.4" height="2.6" rx="1.1" fill="#e4d4be" stroke="#3a2517" stroke-width="0.95" />
+            <rect x="9.3" y="26.5" width="13.4" height="2.6" rx="1.1" fill="#e4d4be" stroke="#3a2517"
+              stroke-width="0.95" />
           </svg>
         </div>
         <div>
@@ -589,7 +694,8 @@
         <button id="btn-load-local" type="button"
           title="Load locally cached games for this player without fetching online"
           class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" stroke-width="2.2"
+            viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
           </svg>
@@ -679,8 +785,16 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-slate-400">
-          <span class="inline-block w-2 h-2 rounded-full bg-accent-400"></span>
+          <span class="inline-block w-2 h-2 rounded-full bg-accent-400 shrink-0"></span>
           <span id="db-stats-label">SQLite ready: 0 games • 0 positions indexed</span>
+          <span class="hidden sm:inline text-slate-700 select-none">|</span>
+          <span id="app-storage-stats"
+            title="Local browser storage used by cached database and cached engine"
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-obsidian-900 border border-slate-800/90 font-mono text-[11px] text-slate-300">
+            <span class="text-slate-400">Storage:</span>
+            <span id="storage-total-label" class="text-white font-semibold">0 B</span>
+            <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB: <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0 B</span></span><span class="text-slate-600">)</span></span>
+          </span>
           <span id="sync-status-bar" class="hidden"></span>
         </div>
       </div>
@@ -692,8 +806,10 @@
       <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center gap-1">
         <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none h-3.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="global-loading-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
-            <span id="global-loading-label" class="text-slate-500 truncate transition-colors">Idle • Sync &amp; indexing status</span>
+            <span id="global-loading-dot"
+              class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
+            <span id="global-loading-label" class="text-slate-500 truncate transition-colors">Idle • Sync &amp; indexing
+              status</span>
           </div>
           <span id="global-loading-pct" class="text-slate-600 font-bold shrink-0"></span>
         </div>
@@ -897,7 +1013,7 @@
 
         <div
           class="px-4 py-1.5 bg-obsidian-950/90 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-          <span>Click any move to advance • Buffered until search completes</span>
+          <span>Click any move to advance • Updates per completed depth</span>
           <span id="engine-cache-badge">Seen cache: 0 positions</span>
         </div>
       </div>
@@ -1021,34 +1137,41 @@
 
       <!-- SEQUENTIAL ANALYSIS QUEUE BAR -->
       <div id="games-queue-bar"
-        class="px-4 py-2.5 bg-obsidian-950/90 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
+        class="px-4 py-2 bg-obsidian-950/90 border-b border-slate-800/80 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
           <button id="btn-toggle-queue-dropdown" type="button"
-            class="px-2.5 py-1 rounded-lg bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700/80 text-slate-200 font-mono text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer">
-            <span id="queue-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-            <span id="queue-status-label">Queue: 0 matches</span>
-            <svg id="queue-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none"
+            class="h-[26px] w-[184px] px-2.5 rounded-lg bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700/80 text-slate-200 font-mono text-[11px] leading-none font-semibold inline-flex items-center justify-between gap-1.5 shrink-0 transition cursor-pointer">
+            <span class="inline-flex items-center gap-1.5">
+              <span id="queue-status-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+              <span id="queue-status-label">Queue: 0 matches</span>
+            </span>
+            <svg id="queue-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0" fill="none"
               stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
 
-          <span id="queue-active-progress"
-            class="hidden font-mono text-xs sm:text-sm font-bold text-accent-200 bg-accent-500/15 border border-accent-500/40 px-3 py-1 rounded-lg shadow"></span>
+          <div class="flex-1 min-w-0 flex items-center overflow-hidden">
+            <div id="queue-active-progress-wrap"
+              class="opacity-0 invisible pointer-events-none select-none h-[26px] max-w-full inline-flex items-center bg-accent-500/15 border border-accent-500/40 px-2.5 rounded-lg shadow transition-opacity duration-150 overflow-hidden">
+              <span id="queue-active-progress"
+                class="block truncate font-mono text-[11px] font-bold text-accent-200">&nbsp;</span>
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400">
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 shrink-0">
             <span>Depth:</span>
             <input id="queue-depth-select" type="number" min="1" step="1" value="16"
               title="Target Stockfish depth for queued games (no upper limit)"
-              class="w-14 bg-obsidian-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] text-white focus:outline-none focus:border-accent-500" />
+              class="w-14 h-[26px] bg-obsidian-900 border border-slate-700 rounded-md px-1.5 text-[11px] text-white focus:outline-none focus:border-accent-500" />
           </label>
 
-          <label class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400">
+          <label class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 shrink-0">
             <span>Lines:</span>
             <select id="queue-multipv-select"
-              class="bg-obsidian-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] text-white focus:outline-none">
+              class="h-[26px] bg-obsidian-900 border border-slate-700 rounded-md px-1.5 text-[11px] text-white focus:outline-none">
               <option value="1">1</option>
               <option value="2">2</option>
               <option value="3" selected>3</option>
@@ -1057,22 +1180,22 @@
           </label>
 
           <button id="btn-queue-unreviewed" type="button"
-            class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 font-semibold text-[11px] transition cursor-pointer">
+            class="h-[26px] px-2.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 font-semibold text-[11px] leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 transition cursor-pointer">
             + Queue Unreviewed
           </button>
 
           <button id="btn-start-queue" type="button"
-            class="px-2.5 py-1 rounded-lg bg-accent-600 hover:bg-accent-500 text-white font-semibold text-[11px] transition cursor-pointer">
+            class="w-[92px] h-[26px] px-2.5 rounded-lg bg-accent-600 hover:bg-accent-500 border border-accent-500 text-white font-semibold text-[11px] leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 transition cursor-pointer">
             Start Queue
           </button>
 
           <button id="btn-stop-queue" type="button"
-            class="hidden px-2.5 py-1 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 font-semibold text-[11px] transition cursor-pointer">
+            class="hidden w-[92px] h-[26px] px-2.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 font-semibold text-[11px] leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 transition cursor-pointer">
             Stop Queue
           </button>
 
           <button id="btn-clear-queue" type="button"
-            class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-300 text-[11px] transition cursor-pointer">
+            class="h-[26px] px-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-300 text-[11px] leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 transition cursor-pointer">
             Clear
           </button>
         </div>
@@ -1233,7 +1356,8 @@
             </button>
           </div>
 
-          <div class="px-4 py-2 bg-obsidian-850/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div
+            class="px-4 py-2 bg-obsidian-850/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs font-bold text-slate-200" id="rev-active-move-title">Starting Position</h3>
             <div class="flex items-center gap-2">
               <label class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400">
@@ -1808,13 +1932,13 @@
       {
         key: 'positive',
         label: 'Positive Moves',
-        shortDesc: 'Eval rose > +0.70 (excl. ±5.00+)',
+        shortDesc: 'Eval rose > +0.70 vs prev turn (excl. ±5.00+)',
         color: '#10b981'
       },
       {
         key: 'average',
         label: 'Average Moves',
-        shortDesc: 'Eval change ≤ 0.70 (excl. ±5.00+)',
+        shortDesc: 'Eval within ±0.70 (excl. ±5.00+)',
         color: '#38bdf8'
       },
       {
@@ -1826,7 +1950,7 @@
       {
         key: 'no_impact',
         label: 'No-impact Moves',
-        shortDesc: 'Eval ≥ +5.00 or ≤ -5.00 before & after',
+        shortDesc: 'Eval ≥ +5.00 or ≤ -5.00 throughout turn',
         color: '#94a3b8'
       }
     ];
@@ -1886,8 +2010,17 @@
       pendingSearch: null,
       stopWatchdogTimer: null,
       liveFen: START_FEN,
+      liveSearchMultiPV: 4,
+      liveActiveTargetDepth: 18,
       liveLines: {},
+      liveDepthBuckets: {},
+      liveExpectedLines: 4,
+      liveLastRenderedDepth: 0,
+      liveHighestSeenDepth: 0,
+      liveCachedDepth: 0,
+      liveCachedExactCount: false,
       liveMaxDepth: 0,
+      liveSearchActive: false,
       currentDisplayedSnapshot: null,
       seenEnginePositions: new Map(),
       reviewSeenPositions: new Map(),
@@ -1947,7 +2080,16 @@
       positionIndexBuildToken: 0,
       pendingPositionRebuildMode: null,
       gamesListRenderToken: 0,
-      gamesListEventsBound: false
+      gamesListEventsBound: false,
+
+      // Cached Storage Usage Stats (IndexedDB + OPFS)
+      storageStats: {
+        dbBytes: 0,
+        engineIdbBytes: 0,
+        engineOpfsBytes: 0,
+        originUsageBytes: null,
+        originQuotaBytes: null
+      }
     };
 
     // =========================================================================
@@ -2435,15 +2577,134 @@
       });
     }
 
+    function formatBytes(bytes) {
+      const n = Math.max(0, Number(bytes) || 0);
+      if (n === 0) return '0 B';
+      if (n < 1024) return `${Math.round(n)} B`;
+      const kb = n / 1024;
+      if (kb < 1024) return `${kb >= 100 ? kb.toFixed(0) : kb.toFixed(1)} KB`;
+      const mb = kb / 1024;
+      if (mb < 1024) return `${mb >= 10 ? mb.toFixed(1) : mb.toFixed(2)} MB`;
+      const gb = mb / 1024;
+      return `${gb.toFixed(2)} GB`;
+    }
+
+    function renderStorageStatsUI() {
+      const wrap = document.getElementById('app-storage-stats');
+      const totalEl = document.getElementById('storage-total-label');
+      const dbEl = document.getElementById('storage-db-label');
+      const engineEl = document.getElementById('storage-engine-label');
+      const engineWrap = document.getElementById('storage-engine-wrap');
+      if (!wrap) return;
+
+      const s = state.storageStats;
+      const dbBytes = Math.max(0, Number(s.dbBytes) || 0);
+      const engineIdbBytes = Math.max(0, Number(s.engineIdbBytes) || 0);
+      const engineOpfsBytes = Math.max(0, Number(s.engineOpfsBytes) || 0);
+      const engineBytes = engineIdbBytes + engineOpfsBytes;
+      const totalBytes = dbBytes + engineBytes;
+
+      if (totalEl) totalEl.textContent = formatBytes(totalBytes);
+      if (dbEl) dbEl.textContent = formatBytes(dbBytes);
+      if (engineEl) engineEl.textContent = formatBytes(engineBytes);
+      if (engineWrap) {
+        engineWrap.className = engineBytes > 0 ? 'text-emerald-300' : 'text-slate-500';
+      }
+
+      const tooltipLines = [
+        `Cached DB (IndexedDB): ${formatBytes(dbBytes)}`,
+        engineBytes > 0
+          ? `Cached Engine: ${formatBytes(engineBytes)}${engineIdbBytes > 0 && engineOpfsBytes > 0
+            ? ` (IndexedDB: ${formatBytes(engineIdbBytes)} + OPFS backup: ${formatBytes(engineOpfsBytes)})`
+            : engineIdbBytes > 0
+              ? ' (IndexedDB)'
+              : ' (OPFS)'
+          }`
+          : 'Cached Engine: 0 B (Stockfish 19 Full not cached locally; Lite loads from CDN)',
+        `Total App Cache: ${formatBytes(totalBytes)}`
+      ];
+      if (s.originUsageBytes !== null && s.originUsageBytes > 0) {
+        const quotaSuffix = s.originQuotaBytes ? ` / ${formatBytes(s.originQuotaBytes)} quota` : '';
+        tooltipLines.push(`Browser Origin Storage: ${formatBytes(s.originUsageBytes)}${quotaSuffix}`);
+      }
+      wrap.title = tooltipLines.join('\n');
+    }
+
+    async function measureCachedEngineBytesAsync() {
+      let idbBytes = 0;
+      let opfsBytes = 0;
+
+      // 1. Measure chunked IndexedDB engine cache via metadata (zero large-buffer copies)
+      try {
+        const idb = await openEngineCacheIdb();
+        const meta = await new Promise((resolve) => {
+          const tx = idb.transaction(ENGINE_CACHE_STORE, 'readonly');
+          const req = tx.objectStore(ENGINE_CACHE_STORE).get(SF19_FULL_META_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        if (meta && meta.numChunks > 0 && meta.totalBytes > 0) {
+          const hasFirstChunk = await new Promise((resolve) => {
+            try {
+              const tx = idb.transaction(ENGINE_CACHE_STORE, 'readonly');
+              const store = tx.objectStore(ENGINE_CACHE_STORE);
+              const req = typeof store.getKey === 'function'
+                ? store.getKey(`${SF19_FULL_CHUNK_PREFIX}0`)
+                : store.get(`${SF19_FULL_CHUNK_PREFIX}0`);
+              req.onsuccess = () => resolve(Boolean(req.result));
+              req.onerror = () => resolve(false);
+            } catch (e) {
+              resolve(false);
+            }
+          });
+          if (hasFirstChunk) {
+            const jsBytes = meta.jsCode ? new TextEncoder().encode(meta.jsCode).byteLength : 0;
+            idbBytes = (Number(meta.totalBytes) || 0) + jsBytes;
+          }
+        }
+      } catch (e) { }
+
+      // 2. Measure OPFS backup file size via File.size metadata (zero file reads)
+      try {
+        if (navigator.storage && typeof navigator.storage.getDirectory === 'function') {
+          const root = await navigator.storage.getDirectory();
+          const fileHandle = await root.getFileHandle(OPFS_SF19_CACHE_FILENAME);
+          const file = await fileHandle.getFile();
+          opfsBytes = Number(file.size) || 0;
+        }
+      } catch (e) { }
+
+      return { idbBytes, opfsBytes };
+    }
+
+    async function refreshStorageStatsAsync() {
+      const { idbBytes, opfsBytes } = await measureCachedEngineBytesAsync();
+      state.storageStats.engineIdbBytes = idbBytes;
+      state.storageStats.engineOpfsBytes = opfsBytes;
+
+      try {
+        if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+          const est = await navigator.storage.estimate();
+          state.storageStats.originUsageBytes = Number.isFinite(est?.usage) ? est.usage : null;
+          state.storageStats.originQuotaBytes = Number.isFinite(est?.quota) ? est.quota : null;
+        }
+      } catch (e) { }
+
+      renderStorageStatsUI();
+    }
+
     async function loadDbBinaryFromIndexedDB() {
       try {
         const idb = await openSqliteIdb();
-        return await new Promise((resolve) => {
+        const result = await new Promise((resolve) => {
           const tx = idb.transaction(IDB_STORE, 'readonly');
           const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
+        state.storageStats.dbBytes = result ? result.byteLength : 0;
+        renderStorageStatsUI();
+        return result;
       } catch (e) {
         return null;
       }
@@ -2460,6 +2721,15 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+        state.storageStats.dbBytes = binary.byteLength;
+        renderStorageStatsUI();
+        if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+          navigator.storage.estimate().then((est) => {
+            state.storageStats.originUsageBytes = Number.isFinite(est?.usage) ? est.usage : null;
+            state.storageStats.originQuotaBytes = Number.isFinite(est?.quota) ? est.quota : null;
+            renderStorageStatsUI();
+          }).catch(() => { });
+        }
       } catch (e) {
         // Ignore quota warnings
       }
@@ -2531,6 +2801,8 @@
       } catch (e) {
         // OPFS unavailable on some contexts
       }
+
+      await refreshStorageStatsAsync();
     }
 
     function packSf19CacheBinary(wasmBuffer, jsCode) {
@@ -2751,6 +3023,7 @@
       state.engineVersion = version;
       state.seenEnginePositions.clear();
       state.reviewSeenPositions.clear();
+      updateExplorerCacheBadge();
       await savePreferredEngineVersion(version);
       updateEngineVersionSelectorUI();
       initStockfishWorker();
@@ -5479,6 +5752,12 @@
       }
       state.engineReady = false;
       state.engineBusy = false;
+      state.liveSearchActive = false;
+      state.pendingSearch = null;
+      if (state.stopWatchdogTimer) {
+        clearTimeout(state.stopWatchdogTimer);
+        state.stopWatchdogTimer = null;
+      }
       state.engineWorker = createEngineWorkerInstance(state.engineVersion);
       state.engineWorker.onmessage = (ev) => {
         handleEngineMessage(String(ev.data || ''));
@@ -5721,9 +6000,16 @@
 
       if (req.mode === 'variations') {
         state.liveFen = req.fen;
+        state.liveSearchMultiPV = req.multiPV;
+        state.liveActiveTargetDepth = req.targetDepth || 26;
         state.liveLines = {};
+        state.liveDepthBuckets = {};
         state.liveMaxDepth = 0;
+        state.liveLastRenderedDepth = 0;
+        state.liveHighestSeenDepth = 0;
+        state.liveSearchActive = true;
       } else if (req.mode === 'game_review_bg') {
+        state.liveSearchActive = false;
         state.gameReview.bgFen = req.fen;
         state.gameReview.bgLines = {};
         state.gameReview.bgDepthBuckets = {};
@@ -5741,9 +6027,34 @@
       }
     }
 
+    function getExplorerPositionCacheKey(cleanFen, multiPV) {
+      return `${state.engineVersion}|${multiPV}|${normalizeFen(cleanFen)}`;
+    }
+
+    function updateExplorerCacheBadge() {
+      const cacheBadge = document.getElementById('engine-cache-badge');
+      if (cacheBadge) cacheBadge.textContent = `Seen cache: ${state.seenEnginePositions.size} positions`;
+    }
+
+    function stopActiveVariationsSearch() {
+      state.liveSearchActive = false;
+      if (state.pendingSearch?.mode === 'variations') {
+        state.pendingSearch = null;
+        if (state.stopWatchdogTimer) {
+          clearTimeout(state.stopWatchdogTimer);
+          state.stopWatchdogTimer = null;
+        }
+      }
+      if (state.engineBusy && state.engineMode === 'variations') {
+        sendUci('stop');
+      }
+    }
+
     function startEngineAnalysisForCurrentBoard() {
       const rawFen = buildFenFromBoardState();
       const cleanFen = sanitizeFenForEngine(rawFen);
+      const multiPV = Math.max(1, Math.min(5, Number(state.multiPV) || 4));
+      state.multiPV = multiPV;
       const illegalBanner = document.getElementById('engine-illegal-banner');
       const statusDot = document.getElementById('engine-status-dot');
       const statusBadge = document.getElementById('engine-status-badge');
@@ -5751,119 +6062,383 @@
 
       const invalidReason = validateFenForEngine(cleanFen);
       if (invalidReason) {
+        stopActiveVariationsSearch();
+        state.liveFen = '';
+        state.liveLines = {};
+        state.liveDepthBuckets = {};
+        state.liveMaxDepth = 0;
+        state.liveLastRenderedDepth = 0;
+        state.liveHighestSeenDepth = 0;
+        state.liveCachedDepth = 0;
+        state.liveCachedExactCount = false;
+        state.currentDisplayedSnapshot = null;
+        updateEvalBarUI('explorer', 0, '—', state.flipped);
+        renderEngineLinesSnapshot(null, false, 'Set up a valid chess position to view suggested moves.');
         if (illegalBanner) {
           illegalBanner.textContent = invalidReason;
           illegalBanner.classList.remove('hidden');
         }
         if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-        if (statusBadge) statusBadge.textContent = 'Invalid FEN';
+        if (statusBadge) {
+          statusBadge.textContent = 'Invalid FEN';
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        }
+        if (subtitle) subtitle.textContent = 'Invalid board setup';
         return;
       }
 
       if (illegalBanner) illegalBanner.classList.add('hidden');
 
-      if (state.enginePaused) {
-        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        if (statusBadge) statusBadge.textContent = 'Paused';
-        if (subtitle) subtitle.textContent = `Paused • Multi-PV ${state.multiPV}`;
-        return;
-      }
-
-      const terminalEval = getTerminalPositionEvaluation(cleanFen, state.multiPV);
+      const terminalEval = getTerminalPositionEvaluation(cleanFen, multiPV);
       if (terminalEval) {
+        stopActiveVariationsSearch();
+        state.liveFen = cleanFen;
+        state.liveLines = {};
+        state.liveDepthBuckets = {};
+        state.liveMaxDepth = 0;
+        state.liveLastRenderedDepth = 0;
+        state.liveHighestSeenDepth = 0;
+        state.liveCachedDepth = 0;
+        state.liveCachedExactCount = false;
         const snap = { depth: 99, lines: terminalEval.lines };
         state.currentDisplayedSnapshot = snap;
         updateEvalBarUI('explorer', terminalEval.lines[0].whiteCp, terminalEval.lines[0].scoreLabel, state.flipped);
         renderEngineLinesSnapshot(snap, false);
         if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
-        if (statusBadge) statusBadge.textContent = terminalEval.reason;
-        return;
-      }
-
-      const cacheKey = `${state.engineVersion}|${state.multiPV}|${state.liveTargetDepth || 26}|${normalizeFen(cleanFen)}`;
-      const cached = state.seenEnginePositions.get(cacheKey);
-      if (cached) {
-        state.currentDisplayedSnapshot = cached;
-        if (cached.lines[0]) {
-          updateEvalBarUI('explorer', cached.lines[0].whiteCp, cached.lines[0].scoreLabel, state.flipped);
+        if (statusBadge) {
+          statusBadge.textContent = terminalEval.reason;
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
         }
-        renderEngineLinesSnapshot(cached, true);
-        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
-        if (statusBadge) statusBadge.textContent = `Cached (D${cached.depth})`;
-        if (subtitle) subtitle.textContent = `Instant cache hit • Multi-PV ${state.multiPV}`;
+        if (subtitle) subtitle.textContent = `Game ended • ${state.engineName}`;
         return;
       }
 
+      const legalCount = countLegalMovesForFen(cleanFen);
+      const expectedLines = Math.max(1, Math.min(multiPV, legalCount || multiPV));
       const targetDepth = state.liveTargetDepth || 26;
+      const cacheKey = getExplorerPositionCacheKey(cleanFen, multiPV);
+
+      let initialCached = null;
+      const seenCached = state.seenEnginePositions.get(cacheKey);
+      if (seenCached && Array.isArray(seenCached.lines) && seenCached.lines.length > 0) {
+        initialCached = {
+          depth: seenCached.depth || 0,
+          lines: seenCached.lines.slice(0, expectedLines),
+          exactCount: seenCached.lines.length >= expectedLines
+        };
+      }
+
+      if (state.enginePaused) {
+        stopActiveVariationsSearch();
+        state.liveFen = cleanFen;
+        state.liveLines = {};
+        state.liveDepthBuckets = {};
+        state.liveExpectedLines = expectedLines;
+        state.liveLastRenderedDepth = 0;
+        state.liveHighestSeenDepth = 0;
+        state.liveMaxDepth = 0;
+        if (initialCached) {
+          const cachedSnap = { depth: initialCached.depth, lines: initialCached.lines };
+          state.currentDisplayedSnapshot = cachedSnap;
+          state.liveCachedDepth = initialCached.depth;
+          state.liveCachedExactCount = initialCached.exactCount;
+          if (initialCached.lines[0]) {
+            updateEvalBarUI('explorer', initialCached.lines[0].whiteCp, initialCached.lines[0].scoreLabel, state.flipped);
+          }
+          renderEngineLinesSnapshot(cachedSnap, true);
+        } else {
+          state.currentDisplayedSnapshot = null;
+          state.liveCachedDepth = 0;
+          state.liveCachedExactCount = false;
+          updateEvalBarUI('explorer', 0, '—', state.flipped);
+          renderEngineLinesSnapshot(null, false, 'Engine paused. Resume to compute suggested moves.');
+        }
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        if (statusBadge) {
+          statusBadge.textContent = 'Paused';
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+        if (subtitle) {
+          subtitle.textContent = initialCached
+            ? `Paused • Cached D${initialCached.depth} • Multi-PV ${multiPV}`
+            : `Paused • Multi-PV ${multiPV}`;
+        }
+        return;
+      }
+
+      // Avoid restarting an already in-flight search for the exact same setup, Multi-PV, and target depth
+      const normCleanFen = normalizeFen(cleanFen);
+      const alreadyRunningSame =
+        state.engineMode === 'variations' &&
+        state.engineBusy &&
+        state.liveSearchActive &&
+        !state.pendingSearch &&
+        normalizeFen(state.liveFen) === normCleanFen &&
+        state.liveSearchMultiPV === multiPV &&
+        state.liveActiveTargetDepth === targetDepth;
+      const alreadyQueuedSame =
+        state.pendingSearch?.mode === 'variations' &&
+        normalizeFen(state.pendingSearch.fen) === normCleanFen &&
+        state.pendingSearch.multiPV === multiPV &&
+        (state.pendingSearch.targetDepth || 26) === targetDepth;
+      if (alreadyRunningSame || alreadyQueuedSame) {
+        return;
+      }
+
+      state.liveActiveTargetDepth = targetDepth;
+      state.liveSearchMultiPV = multiPV;
+      state.liveFen = cleanFen;
+      state.liveLines = {};
+      state.liveDepthBuckets = {};
+      state.liveExpectedLines = expectedLines;
+      state.liveLastRenderedDepth = 0;
+      state.liveHighestSeenDepth = 0;
+      state.liveMaxDepth = 0;
+
+      if (initialCached) {
+        const cachedSnap = { depth: initialCached.depth, lines: initialCached.lines };
+        state.currentDisplayedSnapshot = cachedSnap;
+        state.liveCachedDepth = initialCached.depth;
+        state.liveCachedExactCount = initialCached.exactCount;
+        if (initialCached.lines[0]) {
+          updateEvalBarUI('explorer', initialCached.lines[0].whiteCp, initialCached.lines[0].scoreLabel, state.flipped);
+        }
+        renderEngineLinesSnapshot(cachedSnap, true);
+      } else {
+        // Never keep suggested moves from the previous board setup when uncached
+        state.currentDisplayedSnapshot = null;
+        state.liveCachedDepth = 0;
+        state.liveCachedExactCount = false;
+        updateEvalBarUI('explorer', 0, '...', state.flipped);
+        renderEngineLinesSnapshot(null, false, 'Computing candidate engine lines...');
+      }
+
+      if (initialCached && initialCached.exactCount && initialCached.depth >= targetDepth) {
+        stopActiveVariationsSearch();
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        if (statusBadge) {
+          statusBadge.textContent = `Cached (D${initialCached.depth})`;
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        }
+        if (subtitle) {
+          subtitle.textContent = `Instant cache hit • Depth ${initialCached.depth} • ${expectedLines} line${expectedLines === 1 ? '' : 's'}`;
+        }
+        return;
+      }
+
       if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-accent-400 animate-pulse shrink-0';
       if (statusBadge) {
-        statusBadge.textContent = 'Analyzing';
+        statusBadge.textContent = initialCached ? `Deepening (D${initialCached.depth})` : 'Analyzing';
         statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-accent-500/15 text-accent-300 border border-accent-500/30';
       }
-      if (subtitle) subtitle.textContent = `Searching to Depth ${targetDepth} • Multi-PV ${state.multiPV}...`;
+      if (subtitle) {
+        subtitle.textContent = initialCached
+          ? `Cached D${initialCached.depth} • Searching to Depth ${targetDepth} • Multi-PV ${multiPV}...`
+          : `Searching to Depth ${targetDepth} • Multi-PV ${multiPV}...`;
+      }
 
-      requestEngineSearch(cleanFen, state.multiPV, 'variations', targetDepth);
+      state.liveSearchActive = false;
+      requestEngineSearch(cleanFen, multiPV, 'variations', targetDepth);
     }
 
     function handleVariationsInfo(parsed) {
+      if (!state.liveSearchActive || state.pendingSearch || state.enginePaused) return;
       const currentCleanFen = sanitizeFenForEngine(buildFenFromBoardState());
       if (normalizeFen(currentCleanFen) !== normalizeFen(state.liveFen)) return;
+
+      const multiPV = Math.max(1, Number(state.liveSearchMultiPV) || Number(state.multiPV) || 4);
+      if (parsed.multipv < 1 || parsed.multipv > multiPV || parsed.depth <= 0) return;
 
       const formatted = formatEngineLineForFen(currentCleanFen, parsed);
       state.liveLines[parsed.multipv] = {
         depth: parsed.depth,
         line: formatted
       };
+      if (!state.liveDepthBuckets[parsed.depth]) {
+        state.liveDepthBuckets[parsed.depth] = {};
+      }
+      state.liveDepthBuckets[parsed.depth][parsed.multipv] = formatted;
+
+      if (parsed.depth > state.liveHighestSeenDepth) {
+        state.liveHighestSeenDepth = parsed.depth;
+      }
       if (parsed.depth > state.liveMaxDepth) {
         state.liveMaxDepth = parsed.depth;
       }
 
+      // Render a new set ONLY when a full set for depth `d` completed AND engine moved to a higher depth
+      const expected = Math.max(1, state.liveExpectedLines || 1);
+      let readyDepth = 0;
+      for (const dStr of Object.keys(state.liveDepthBuckets)) {
+        const d = parseInt(dStr, 10);
+        if (!Number.isFinite(d) || d <= state.liveLastRenderedDepth) continue;
+        if (d >= state.liveHighestSeenDepth) continue;
+        const bucket = state.liveDepthBuckets[d];
+        let complete = true;
+        for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
+          if (!bucket[pvIdx]) {
+            complete = false;
+            break;
+          }
+        }
+        if (complete && d > readyDepth) {
+          readyDepth = d;
+        }
+      }
+
+      if (readyDepth > 0) {
+        const bucket = state.liveDepthBuckets[readyDepth];
+        const fullSet = [];
+        for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
+          fullSet.push(bucket[pvIdx]);
+        }
+        state.liveLastRenderedDepth = readyDepth;
+
+        const cacheKey = getExplorerPositionCacheKey(currentCleanFen, multiPV);
+        const prevCache = state.seenEnginePositions.get(cacheKey);
+        const prevLinesLen = prevCache?.lines?.length || 0;
+        const shouldUpdateCache =
+          !prevCache ||
+          (fullSet.length >= expected && prevLinesLen < expected) ||
+          (fullSet.length >= prevLinesLen && readyDepth > prevCache.depth) ||
+          (fullSet.length > prevLinesLen && readyDepth >= prevCache.depth);
+        if (shouldUpdateCache) {
+          state.seenEnginePositions.set(cacheKey, { depth: readyDepth, lines: fullSet });
+          updateExplorerCacheBadge();
+        }
+
+        const shouldUpdateUi =
+          !state.liveCachedExactCount ||
+          readyDepth > state.liveCachedDepth ||
+          !state.currentDisplayedSnapshot?.lines?.length;
+        if (shouldUpdateUi) {
+          const snap = { depth: readyDepth, lines: fullSet };
+          state.currentDisplayedSnapshot = snap;
+          const top = fullSet[0];
+          if (top) {
+            updateEvalBarUI('explorer', top.whiteCp, top.scoreLabel, state.flipped);
+          }
+          renderEngineLinesSnapshot(snap, false);
+          const statusBadge = document.getElementById('engine-status-badge');
+          if (statusBadge) {
+            statusBadge.textContent = `Analyzing (D${readyDepth})`;
+            statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-accent-500/15 text-accent-300 border border-accent-500/30';
+          }
+        }
+      }
+
       const subtitle = document.getElementById('engine-subtitle');
       if (subtitle) {
-        const targetD = state.liveTargetDepth || 26;
+        const targetD = state.liveActiveTargetDepth || state.liveTargetDepth || 26;
         const npsStr = formatted.nps ? ` • ${(formatted.nps / 1000).toFixed(0)}k n/s` : '';
-        subtitle.textContent = `Depth ${state.liveMaxDepth} / ${targetD} • Multi-PV ${state.multiPV}${npsStr}`;
+        subtitle.textContent = `Depth ${state.liveMaxDepth} / ${targetD} • ${expected} line${expected === 1 ? '' : 's'}${npsStr}`;
       }
     }
 
     function finalizeVariationsSearchOnBestmove() {
+      if (!state.liveSearchActive || state.enginePaused) return;
+      state.liveSearchActive = false;
+
       const currentCleanFen = sanitizeFenForEngine(buildFenFromBoardState());
       if (normalizeFen(currentCleanFen) !== normalizeFen(state.liveFen)) return;
 
-      const collected = collectCompletedMultiPVLines(state.liveLines, state.multiPV);
-      if (!collected || collected.lines.length === 0) return;
+      const multiPV = Math.max(1, Number(state.liveSearchMultiPV) || Number(state.multiPV) || 4);
+      const expected = Math.max(1, state.liveExpectedLines || 1);
 
-      state.currentDisplayedSnapshot = collected;
-      const cacheKey = `${state.engineVersion}|${state.multiPV}|${state.liveTargetDepth || 26}|${normalizeFen(currentCleanFen)}`;
-      state.seenEnginePositions.set(cacheKey, collected);
-
-      const cacheBadge = document.getElementById('engine-cache-badge');
-      if (cacheBadge) cacheBadge.textContent = `Seen cache: ${state.seenEnginePositions.size} positions`;
-
-      if (collected.lines[0]) {
-        updateEvalBarUI('explorer', collected.lines[0].whiteCp, collected.lines[0].scoreLabel, state.flipped);
+      // Prefer the highest depth that has a full set of expected lines
+      let bestCompleteDepth = 0;
+      for (const dStr of Object.keys(state.liveDepthBuckets || {})) {
+        const d = parseInt(dStr, 10);
+        if (!Number.isFinite(d)) continue;
+        const bucket = state.liveDepthBuckets[d];
+        let complete = true;
+        for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
+          if (!bucket[pvIdx]) {
+            complete = false;
+            break;
+          }
+        }
+        if (complete && d > bestCompleteDepth) {
+          bestCompleteDepth = d;
+        }
       }
-      renderEngineLinesSnapshot(collected, false);
+
+      let finalDepth = bestCompleteDepth;
+      let finalLines = [];
+      if (bestCompleteDepth > 0) {
+        const bucket = state.liveDepthBuckets[bestCompleteDepth];
+        for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
+          finalLines.push(bucket[pvIdx]);
+        }
+      } else {
+        const collected = collectCompletedMultiPVLines(state.liveLines, expected);
+        if (collected && collected.lines.length > 0) {
+          finalDepth = collected.depth;
+          finalLines = collected.lines;
+        }
+      }
 
       const statusDot = document.getElementById('engine-status-dot');
       const statusBadge = document.getElementById('engine-status-badge');
       const subtitle = document.getElementById('engine-subtitle');
-      if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
-      if (statusBadge) {
-        statusBadge.textContent = `Done (D${collected.depth})`;
-        statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+
+      if (finalLines.length === 0) {
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        return;
       }
-      if (subtitle) subtitle.textContent = `Completed Depth ${collected.depth} • Multi-PV ${state.multiPV}`;
+
+      const cacheKey = getExplorerPositionCacheKey(currentCleanFen, multiPV);
+      const prevCache = state.seenEnginePositions.get(cacheKey);
+      const prevLinesLen = prevCache?.lines?.length || 0;
+      const shouldUpdateCache =
+        !prevCache ||
+        (finalLines.length >= expected && prevLinesLen < expected) ||
+        (finalLines.length >= prevLinesLen && finalDepth > prevCache.depth) ||
+        (finalLines.length > prevLinesLen && finalDepth >= prevCache.depth);
+      if (shouldUpdateCache) {
+        state.seenEnginePositions.set(cacheKey, { depth: finalDepth, lines: finalLines });
+        updateExplorerCacheBadge();
+      }
+
+      const shouldUpdateFinalUi =
+        !state.liveCachedExactCount ||
+        finalDepth > state.liveCachedDepth ||
+        !state.currentDisplayedSnapshot?.lines?.length;
+
+      if (shouldUpdateFinalUi) {
+        state.liveLastRenderedDepth = Math.max(state.liveLastRenderedDepth, finalDepth);
+        const snap = { depth: finalDepth, lines: finalLines };
+        state.currentDisplayedSnapshot = snap;
+        if (finalLines[0]) {
+          updateEvalBarUI('explorer', finalLines[0].whiteCp, finalLines[0].scoreLabel, state.flipped);
+        }
+        renderEngineLinesSnapshot(snap, false);
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        if (statusBadge) {
+          statusBadge.textContent = `Done (D${finalDepth})`;
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        }
+        if (subtitle) subtitle.textContent = `Completed Depth ${finalDepth} • ${finalLines.length} line${finalLines.length === 1 ? '' : 's'}`;
+      } else {
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        if (statusBadge) {
+          statusBadge.textContent = `Cached (D${state.liveCachedDepth})`;
+          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        }
+        if (subtitle) subtitle.textContent = `Completed • Cached Depth ${state.liveCachedDepth} • ${expected} line${expected === 1 ? '' : 's'}`;
+      }
     }
 
-    function renderEngineLinesSnapshot(snapshot) {
+    function renderEngineLinesSnapshot(snapshot, isCached = false, emptyText = 'Computing candidate engine lines...') {
       const container = document.getElementById('engine-lines-container');
       if (!container) return;
 
       if (!snapshot || !Array.isArray(snapshot.lines) || snapshot.lines.length === 0) {
-        container.innerHTML = `<div class="px-4 py-6 text-center text-xs text-slate-400 font-mono">No engine lines available.</div>`;
+        container.innerHTML = `<div class="px-4 py-6 text-center text-xs text-slate-400 font-mono">${escapeHtml(emptyText)}</div>`;
         return;
       }
+
+      const tagPrefix = isCached ? 'Cached ' : '';
 
       container.innerHTML = snapshot.lines
         .map((line, idx) => {
@@ -5886,7 +6461,7 @@
               <span class="font-mono text-xs text-slate-200 truncate flex-1">
                 ${escapeHtml(movesText)}
               </span>
-              <span class="text-[10px] font-mono text-slate-500 shrink-0">D${line.depth}</span>
+              <span class="text-[10px] font-mono text-slate-500 shrink-0">${tagPrefix}D${snapshot.depth || line.depth}</span>
             </div>
           `;
         })
@@ -6285,7 +6860,7 @@
       });
     }
 
-    async function runParallelFullGameReview(gameRow, depth, multipv, onProgress, abortToken) {
+    async function runParallelFullGameReview(gameRow, depth, multipv, onProgress, abortToken, options = {}) {
       const chess = new Chess();
       if (!chess.load_pgn(gameRow.pgn, { sloppy: true })) {
         throw new Error('Could not parse game PGN.');
@@ -6405,10 +6980,27 @@
       );
 
       await persistDatabaseToIndexedDBNow();
-      renderGamesList();
+      if (!options.skipGamesListRender) {
+        updateGameRowAfterReviewInPlace(gameRow.game_url);
+      }
       if (state.activeTab === 'graphs') renderGamesClassificationsGraph(false);
 
       return { whiteAccuracy, blackAccuracy, annotatedMoves, posAnalyses };
+    }
+
+    function setQueueActiveProgress(text) {
+      const wrap = document.getElementById('queue-active-progress-wrap');
+      const badge = document.getElementById('queue-active-progress');
+      if (!wrap || !badge) return;
+      if (text) {
+        badge.textContent = text;
+        wrap.title = text;
+        wrap.classList.remove('opacity-0', 'invisible', 'pointer-events-none', 'select-none');
+      } else {
+        badge.textContent = '\u00A0';
+        wrap.title = '';
+        wrap.classList.add('opacity-0', 'invisible', 'pointer-events-none', 'select-none');
+      }
     }
 
     // Sequential Queue Controls
@@ -6417,10 +7009,11 @@
       if (!state.analysisQueue.includes(gameUrl)) {
         state.analysisQueue.push(gameUrl);
       }
-      renderQueueControlsAndDropdown();
-      renderGamesList();
       if (!state.queueRunning) {
         processAnalysisQueueSequentially();
+      } else {
+        renderQueueControlsAndDropdown();
+        syncGamesListQueueButtonsInPlace();
       }
     }
 
@@ -6431,8 +7024,11 @@
         state.activeQueueAbortToken.aborted = true;
       }
       state.analysisQueue.splice(idx, 1);
+      if (state.analysisQueue.length === 0) {
+        setQueueActiveProgress('');
+      }
       renderQueueControlsAndDropdown();
-      renderGamesList();
+      syncGamesListQueueButtonsInPlace();
     }
 
     function queueAllUnreviewedGames() {
@@ -6467,20 +7063,18 @@
           added++;
         }
       });
-      renderQueueControlsAndDropdown();
-      renderGamesList();
       showToast(`Added ${added} unreviewed match${added === 1 ? '' : 'es'} to the queue.`, 'success');
-      if (!state.queueRunning) {
+      if (!state.queueRunning && state.analysisQueue.length > 0) {
         processAnalysisQueueSequentially();
+      } else {
+        renderQueueControlsAndDropdown();
+        syncGamesListQueueButtonsInPlace();
       }
     }
 
     async function processAnalysisQueueSequentially() {
       if (state.queueRunning || state.analysisQueue.length === 0) return;
       state.queueRunning = true;
-      renderQueueControlsAndDropdown();
-
-      const progressBadge = document.getElementById('queue-active-progress');
 
       while (state.analysisQueue.length > 0 && state.queueRunning) {
         const nextUrl = state.analysisQueue[0];
@@ -6495,25 +7089,22 @@
         const abortToken = { aborted: false };
         state.activeQueueAbortToken = abortToken;
 
-        if (progressBadge) {
-          progressBadge.classList.remove('hidden');
-          progressBadge.textContent = `Reviewing ${gameRow.white_user} vs ${gameRow.black_user} (0%)...`;
-        }
+        setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user} (0%)...`);
         renderQueueControlsAndDropdown();
-        renderGamesList();
+        syncGamesListQueueButtonsInPlace();
 
+        let reviewResult = null;
         try {
-          await runParallelFullGameReview(
+          reviewResult = await runParallelFullGameReview(
             gameRow,
             depth,
             multipv,
             (done, total) => {
               const pct = Math.round((done / Math.max(1, total)) * 100);
-              if (progressBadge) {
-                progressBadge.textContent = `Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies (${pct}%) • D${depth}`;
-              }
+              setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies (${pct}%) • D${depth}`);
             },
-            abortToken
+            abortToken,
+            { skipGamesListRender: true }
           );
         } catch (err) {
           // Continue to next queued match
@@ -6523,14 +7114,17 @@
           state.analysisQueue.shift();
         }
         state.activeQueueAbortToken = null;
+        if (reviewResult) {
+          updateGameRowAfterReviewInPlace(nextUrl);
+        }
         renderQueueControlsAndDropdown();
-        renderGamesList();
+        syncGamesListQueueButtonsInPlace();
       }
 
       state.queueRunning = false;
-      if (progressBadge) progressBadge.classList.add('hidden');
+      setQueueActiveProgress('');
       renderQueueControlsAndDropdown();
-      renderGamesList();
+      syncGamesListQueueButtonsInPlace();
     }
 
     function stopAnalysisQueue() {
@@ -6538,17 +7132,20 @@
       if (state.activeQueueAbortToken) {
         state.activeQueueAbortToken.aborted = true;
       }
-      const progressBadge = document.getElementById('queue-active-progress');
-      if (progressBadge) progressBadge.classList.add('hidden');
+      setQueueActiveProgress('');
       renderQueueControlsAndDropdown();
-      renderGamesList();
+      syncGamesListQueueButtonsInPlace();
     }
 
     function clearAnalysisQueue() {
-      stopAnalysisQueue();
+      state.queueRunning = false;
+      if (state.activeQueueAbortToken) {
+        state.activeQueueAbortToken.aborted = true;
+      }
       state.analysisQueue = [];
+      setQueueActiveProgress('');
       renderQueueControlsAndDropdown();
-      renderGamesList();
+      syncGamesListQueueButtonsInPlace();
     }
 
     function renderQueueControlsAndDropdown() {
@@ -6637,6 +7234,185 @@
           </div>
         </div>
       `).join('');
+    }
+
+    function getQueueButtonSpec(gameUrl, isReviewed) {
+      const qIdx = state.analysisQueue.indexOf(gameUrl);
+      if (qIdx === 0 && state.queueRunning) {
+        return {
+          stateKey: 'running',
+          attrName: 'data-unqueue-game',
+          className: 'queue-btn queue-btn-running',
+          title: 'Currently analyzing — click to stop and remove from queue',
+          label: '⏳ Running'
+        };
+      }
+      if (qIdx >= 0) {
+        return {
+          stateKey: `queued-${qIdx + 1}`,
+          attrName: 'data-unqueue-game',
+          className: 'queue-btn queue-btn-queued',
+          title: `Queued #${qIdx + 1} — click to remove from queue`,
+          label: `Queued #${qIdx + 1}`
+        };
+      }
+      if (isReviewed) {
+        return {
+          stateKey: 'requeue',
+          attrName: 'data-queue-game',
+          className: 'queue-btn queue-btn-requeue',
+          title: 'Re-queue match for analysis',
+          label: '↻ Queue'
+        };
+      }
+      return {
+        stateKey: 'queue',
+        attrName: 'data-queue-game',
+        className: 'queue-btn queue-btn-queue',
+        title: 'Add match to analysis queue',
+        label: '+ Queue'
+      };
+    }
+
+    function buildGameReviewCellsHtml(g) {
+      let accCellHtml = `<span class="text-[11px] font-mono text-slate-500">Not reviewed</span>`;
+      let iconsCellHtml = `<span class="text-[11px] font-mono text-slate-600">—</span>`;
+
+      if (g.isReviewed && g.playerAcc !== null) {
+        const pct = Math.max(0, Math.min(100, g.playerAcc));
+        const barColor = pct >= 85 ? 'bg-emerald-500' : pct >= 70 ? 'bg-sky-500' : pct >= 55 ? 'bg-amber-500' : 'bg-rose-500';
+        accCellHtml = `
+          <div class="flex items-center gap-1.5">
+            <div class="relative w-24 h-5 rounded-md bg-obsidian-950 border border-slate-700/90 overflow-hidden shrink-0">
+              <div class="h-full ${barColor} transition-all" style="width: ${pct.toFixed(1)}%"></div>
+              <span class="absolute inset-0 flex items-center justify-center font-mono text-[11px] font-extrabold text-white drop-shadow">
+                ${pct.toFixed(1)}%
+              </span>
+            </div>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 font-mono text-[10px] font-bold text-sky-300 shrink-0">
+              D${g.depth}
+            </span>
+          </div>
+        `;
+
+        try {
+          const mvs = JSON.parse(g.moves_json) || [];
+          const counts = {};
+          mvs.forEach(m => {
+            if (m.color === g.player_color && m.classification) {
+              counts[m.classification] = (counts[m.classification] || 0) + 1;
+            }
+          });
+
+          const badges = MOVE_CLASSIFICATIONS.filter(mc => counts[mc.key] > 0)
+            .map(
+              (mc) => `
+                <span class="mc-badge-wrap inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${mc.bgClass}">
+                  ${mc.iconSvg}
+                  <span>${counts[mc.key]}</span>
+                  <span class="mc-tooltip px-2 py-1 rounded-md bg-obsidian-950 border border-slate-700 text-slate-100 text-[10px] font-mono shadow-xl">
+                    ${escapeHtml(mc.label)}: ${counts[mc.key]}
+                  </span>
+                </span>
+              `
+            )
+            .join('');
+
+          iconsCellHtml = `<div class="flex flex-wrap items-center gap-1">${badges || '<span class="text-[11px] font-mono text-slate-500">—</span>'}</div>`;
+        } catch (e) { }
+      }
+
+      return { accCellHtml, iconsCellHtml };
+    }
+
+    function syncGamesListQueueButtonsInPlace() {
+      const tbody = document.getElementById('games-list-tbody');
+      if (!tbody) return;
+      const rows = tbody.querySelectorAll('tr[data-open-game]');
+      for (const tr of rows) {
+        const url = tr.dataset.openGame;
+        const isReviewed = tr.dataset.reviewed === '1';
+        const btn = tr.querySelector('[data-queue-btn]');
+        if (!btn) continue;
+        const spec = getQueueButtonSpec(url, isReviewed);
+        if (btn.dataset.queueState === spec.stateKey) continue;
+        btn.dataset.queueState = spec.stateKey;
+        btn.className = spec.className;
+        btn.title = spec.title;
+        btn.textContent = spec.label;
+        if (spec.attrName === 'data-unqueue-game') {
+          btn.removeAttribute('data-queue-game');
+          btn.setAttribute('data-unqueue-game', url);
+        } else {
+          btn.removeAttribute('data-unqueue-game');
+          btn.setAttribute('data-queue-game', url);
+        }
+      }
+    }
+
+    function updateGameRowAfterReviewInPlace(gameUrl) {
+      if (!state.db || !gameUrl) return;
+      const sortBy = document.getElementById('games-sort-select')?.value || 'newest';
+      const resultFilter = document.getElementById('games-result-filter')?.value || 'all';
+      const tbody = document.getElementById('games-list-tbody');
+
+      let tr = null;
+      if (tbody) {
+        for (const row of tbody.querySelectorAll('tr[data-open-game]')) {
+          if (row.dataset.openGame === gameUrl) {
+            tr = row;
+            break;
+          }
+        }
+      }
+
+      if (!tr || sortBy === 'accuracy_desc' || (resultFilter === 'reviewed' && !tr)) {
+        if (sortBy === 'accuracy_desc' || resultFilter === 'reviewed') {
+          renderGamesList();
+        }
+        return;
+      }
+
+      let rowData = null;
+      let stmt = null;
+      try {
+        stmt = state.db.prepare(`
+          SELECT g.player_color, r.depth, r.white_accuracy, r.black_accuracy, r.moves_json
+          FROM games g
+          LEFT JOIN game_reviews r ON g.game_url = r.game_url
+          WHERE g.game_url = ?
+          LIMIT 1;
+        `);
+        stmt.bind([gameUrl]);
+        if (stmt.step()) {
+          const v = stmt.get();
+          const pColor = v[0] === 'b' ? 'b' : 'w';
+          const isReviewed = v[1] !== null && v[1] !== undefined;
+          rowData = {
+            player_color: pColor,
+            isReviewed,
+            depth: isReviewed ? Number(v[1]) || 0 : null,
+            playerAcc: isReviewed ? Number(pColor === 'w' ? v[2] : v[3]) || 0 : null,
+            moves_json: v[4]
+          };
+        }
+      } finally {
+        if (stmt) stmt.free();
+      }
+      if (!rowData) return;
+
+      const { accCellHtml, iconsCellHtml } = buildGameReviewCellsHtml(rowData);
+      tr.dataset.reviewed = rowData.isReviewed ? '1' : '0';
+      tr.className = `${rowData.isReviewed
+        ? 'bg-sky-950/20 hover:bg-sky-900/25 border-b border-slate-800/80'
+        : 'bg-obsidian-950/60 hover:bg-obsidian-850/90 border-b border-slate-800/80'
+      } transition cursor-pointer`;
+
+      const accTd = tr.querySelector('[data-cell-acc]');
+      if (accTd) accTd.innerHTML = accCellHtml;
+      const iconsTd = tr.querySelector('[data-cell-icons]');
+      if (iconsTd) iconsTd.innerHTML = iconsCellHtml;
+      syncGamesListQueueButtonsInPlace();
     }
 
     function renderGamesList() {
@@ -6762,84 +7538,20 @@
               ? '<span class="px-2 py-0.5 rounded bg-slate-600/25 border border-slate-500/40 text-slate-300 font-mono text-[11px] font-bold">DRAW</span>'
               : '<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[11px] font-bold">LOSS</span>';
 
-        let accCellHtml = `<span class="text-[11px] font-mono text-slate-500">Not reviewed</span>`;
-        let iconsCellHtml = `<span class="text-[11px] font-mono text-slate-600">—</span>`;
-
-        if (g.isReviewed && g.playerAcc !== null) {
-          const pct = Math.max(0, Math.min(100, g.playerAcc));
-          const barColor = pct >= 85 ? 'bg-emerald-500' : pct >= 70 ? 'bg-sky-500' : pct >= 55 ? 'bg-amber-500' : 'bg-rose-500';
-          accCellHtml = `
-              <div class="flex items-center gap-1.5">
-                <div class="relative w-24 h-5 rounded-md bg-obsidian-950 border border-slate-700/90 overflow-hidden shrink-0">
-                  <div class="h-full ${barColor} transition-all" style="width: ${pct.toFixed(1)}%"></div>
-                  <span class="absolute inset-0 flex items-center justify-center font-mono text-[11px] font-extrabold text-white drop-shadow">
-                    ${pct.toFixed(1)}%
-                  </span>
-                </div>
-                <span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 font-mono text-[10px] font-bold text-sky-300 shrink-0">
-                  D${g.depth}
-                </span>
-              </div>
-            `;
-
-          try {
-            const mvs = JSON.parse(g.moves_json) || [];
-            const counts = {};
-            mvs.forEach(m => {
-              if (m.color === g.player_color && m.classification) {
-                counts[m.classification] = (counts[m.classification] || 0) + 1;
-              }
-            });
-
-            const badges = MOVE_CLASSIFICATIONS.filter(mc => counts[mc.key] > 0)
-              .map(
-                (mc) => `
-                  <span class="mc-badge-wrap inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${mc.bgClass}">
-                    ${mc.iconSvg}
-                    <span>${counts[mc.key]}</span>
-                    <span class="mc-tooltip px-2 py-1 rounded-md bg-obsidian-950 border border-slate-700 text-slate-100 text-[10px] font-mono shadow-xl">
-                      ${escapeHtml(mc.label)}: ${counts[mc.key]}
-                    </span>
-                  </span>
-                `
-              )
-              .join('');
-
-            iconsCellHtml = `<div class="flex flex-wrap items-center gap-1">${badges || '<span class="text-[11px] font-mono text-slate-500">—</span>'}</div>`;
-          } catch (e) { }
-        }
-
-        const qIdx = state.analysisQueue.indexOf(g.game_url);
-        let queueBtnHtml = '';
-        if (qIdx === 0 && state.queueRunning) {
-          queueBtnHtml = `
-              <button type="button" data-unqueue-game="${escapeHtml(g.game_url)}" class="px-2.5 py-1 rounded-lg bg-accent-500/20 border border-accent-500/45 text-accent-300 font-mono text-[11px] font-bold cursor-pointer">
-                Running...
-              </button>
-            `;
-        } else if (qIdx >= 0) {
-          queueBtnHtml = `
-              <button type="button" data-unqueue-game="${escapeHtml(g.game_url)}" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-[11px] font-semibold cursor-pointer">
-                Queued #${qIdx + 1}
-              </button>
-            `;
-        } else {
-          queueBtnHtml = `
-              <button type="button" data-queue-game="${escapeHtml(g.game_url)}" class="px-2.5 py-1 rounded-lg ${g.isReviewed
-              ? 'bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200'
-              : 'bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/45 text-sky-200'
-            } font-mono text-[11px] font-semibold transition cursor-pointer">
-                ${g.isReviewed ? '+ Queue Again' : '+ Queue'}
-              </button>
-            `;
-        }
+        const { accCellHtml, iconsCellHtml } = buildGameReviewCellsHtml(g);
+        const qSpec = getQueueButtonSpec(g.game_url, g.isReviewed);
+        const queueBtnHtml = `
+          <button type="button" data-queue-btn="true" data-queue-state="${escapeHtml(qSpec.stateKey)}" ${qSpec.attrName}="${escapeHtml(g.game_url)}" title="${escapeHtml(qSpec.title)}" class="${qSpec.className}">
+            ${escapeHtml(qSpec.label)}
+          </button>
+        `;
 
         const rowBg = g.isReviewed
           ? 'bg-sky-950/20 hover:bg-sky-900/25 border-b border-slate-800/80'
           : 'bg-obsidian-950/60 hover:bg-obsidian-850/90 border-b border-slate-800/80';
 
         return `
-            <tr data-open-game="${escapeHtml(g.game_url)}" class="${rowBg} transition cursor-pointer">
+            <tr data-open-game="${escapeHtml(g.game_url)}" data-reviewed="${g.isReviewed ? '1' : '0'}" class="${rowBg} transition cursor-pointer">
               <td class="py-1.5 pl-0 pr-2.5 whitespace-nowrap">${resBadge}</td>
               <td class="py-1.5 px-2.5">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-white">
@@ -6852,18 +7564,18 @@
                   <span class="font-mono text-[11px] text-slate-400">(${g.black_rating})</span>
                 </div>
               </td>
-              <td class="py-1.5 px-2.5 whitespace-nowrap">${accCellHtml}</td>
-              <td class="py-1.5 px-2.5">${iconsCellHtml}</td>
+              <td data-cell-acc="true" class="py-1.5 px-2.5 whitespace-nowrap games-acc-col">${accCellHtml}</td>
+              <td data-cell-icons="true" class="py-1.5 px-2.5">${iconsCellHtml}</td>
               <td class="py-1.5 px-2.5 whitespace-nowrap font-mono text-[11px] text-slate-400">
                 <span class="px-1.5 py-0.5 rounded bg-obsidian-850 border border-slate-700/80 text-[10px] text-slate-300 mr-1.5">${escapeHtml(getPlatformDisplayName(g.platform))}</span> <span>${escapeHtml(g.time_class)} • ${formatDateTimeFromUnix(g.end_time)}</span>
               </td>
-              <td class="py-1.5 px-2.5 whitespace-nowrap text-right">
-                <div class="inline-flex items-center gap-1.5">
+              <td class="py-1.5 px-2.5 whitespace-nowrap text-right games-actions-col">
+                <div class="inline-flex items-center justify-end gap-1.5">
                   ${queueBtnHtml}
                   <button
                     type="button"
                     data-open-btn="${escapeHtml(g.game_url)}"
-                    class="px-2.5 py-1 rounded-lg bg-accent-600 hover:bg-accent-500 text-white font-mono text-[11px] font-bold transition cursor-pointer"
+                    class="games-open-btn"
                   >
                     Open
                   </button>
@@ -6881,10 +7593,10 @@
             <tr class="border-b border-slate-800 text-[10px] font-mono uppercase tracking-wider text-slate-400">
               <th class="py-1.5 pl-0 pr-2.5">Result</th>
               <th class="py-1.5 px-2.5">Players</th>
-              <th class="py-1.5 px-2.5">Accuracy &amp; Depth</th>
+              <th class="py-1.5 px-2.5 games-acc-col">Accuracy &amp; Depth</th>
               <th class="py-1.5 px-2.5">Move Breakdown</th>
               <th class="py-1.5 px-2.5">Played</th>
-              <th class="py-1.5 px-2.5 text-right">Actions</th>
+              <th class="py-1.5 px-2.5 text-right games-actions-col">Actions</th>
             </tr>
           </thead>
           <tbody id="games-list-tbody">
@@ -7545,32 +8257,58 @@
       const W = 640;
       const H = 64;
       const midY = H / 2;
+      const count = evals.length;
+      const slotW = W / count;
       const toY = (cp) => {
         const clamped = Math.max(-800, Math.min(800, cp));
         return midY - (clamped / 800) * (midY - 5);
       };
 
-      const pts = evals
-        .map((cp, i) => {
-          const x = (i / Math.max(1, evals.length - 1)) * W;
-          return `${x.toFixed(1)},${toY(cp).toFixed(1)}`;
-        })
-        .join(' ');
+      const ptsArr = evals.map((cp, i) => {
+        const x = (i + 0.5) * slotW;
+        return `${x.toFixed(1)},${toY(cp).toFixed(1)}`;
+      });
+      const firstY = toY(evals[0]).toFixed(1);
+      const lastY = toY(evals[count - 1]).toFixed(1);
+      const fullPts = `0,${firstY} ${ptsArr.join(' ')} ${W},${lastY}`;
+      const areaPts = `0,${midY} ${fullPts} ${W},${midY}`;
 
-      const areaPts = `0,${midY} ${pts} ${W},${midY}`;
-      const curX = (gr.currentPly / Math.max(1, evals.length - 1)) * W;
+      const curPly = Math.max(0, Math.min(count - 1, gr.currentPly));
+      const rectW = Math.max(4, slotW);
+      const centerX = (curPly + 0.5) * slotW;
+      const rectX = Math.max(0, Math.min(W - rectW, centerX - rectW / 2));
 
       svg.innerHTML = `
         <line x1="0" y1="${midY}" x2="${W}" y2="${midY}" stroke="#4a3e37" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
         <polygon points="${areaPts}" fill="#d67d50" fill-opacity="0.22" />
-        <polyline points="${pts}" fill="none" stroke="#d67d50" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-        <line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="${H}" stroke="#38bdf8" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <rect
+          data-eval-current-band="true"
+          x="${rectX.toFixed(2)}"
+          y="0"
+          width="${rectW.toFixed(2)}"
+          height="${H}"
+          fill="#38bdf8"
+          fill-opacity="0.24"
+          stroke="#38bdf8"
+          stroke-opacity="0.8"
+          stroke-width="1.2"
+          vector-effect="non-scaling-stroke"
+        />
+        <rect
+          x="${rectX.toFixed(2)}"
+          y="0"
+          width="${rectW.toFixed(2)}"
+          height="2.5"
+          fill="#38bdf8"
+          fill-opacity="0.95"
+        />
+        <polyline points="${fullPts}" fill="none" stroke="#d67d50" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
       `;
 
       svg.onclick = (ev) => {
         const rect = svg.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-        const targetPly = Math.round(ratio * (evals.length - 1));
+        const targetPly = Math.min(count - 1, Math.floor(ratio * count));
         jumpToReviewPly(targetPly);
       };
     }
@@ -7812,6 +8550,10 @@
           MOVE_CLASSIFICATIONS.forEach(mc => { mcCounts[mc.key] = 0; });
           const shiftCounts = { positive: 0, average: 0, negative: 0, no_impact: 0 };
           let totalPlayerMoves = 0;
+          let prevTurnWhiteCp =
+            moves[0]?.evalBeforeWhiteCp !== undefined && moves[0]?.evalBeforeWhiteCp !== null
+              ? Number(moves[0].evalBeforeWhiteCp)
+              : Number(posAnalyses[0]?.lines?.[0]?.whiteCp) || 0;
 
           for (let i = 0; i < moves.length; i++) {
             const mv = moves[i];
@@ -7822,7 +8564,7 @@
               mcCounts[mv.classification]++;
             }
 
-            // Compute player-perspective evaluation before and after this move (in centipawns)
+            // Compute player-perspective evaluation on previous turn, before this move, and after this move (in centipawns)
             const beforeWhiteCp =
               mv.evalBeforeWhiteCp !== undefined && mv.evalBeforeWhiteCp !== null
                 ? Number(mv.evalBeforeWhiteCp)
@@ -7832,22 +8574,29 @@
             const afterWhiteCp = Number(mv.evalAfterWhiteCp) || 0;
 
             const sign = pColor === 'w' ? 1 : -1;
+            const prevTurnPlayerCp = prevTurnWhiteCp * sign;
             const beforePlayerCp = beforeWhiteCp * sign;
             const afterPlayerCp = afterWhiteCp * sign;
 
-            // 4th category: No-impact Moves (eval >= +5.00 or <= -5.00 both before and after)
-            if ((beforePlayerCp >= 500 && afterPlayerCp >= 500) || (beforePlayerCp <= -500 && afterPlayerCp <= -500)) {
+            // 4th category: No-impact Moves (eval >= +5.00 or <= -5.00 on previous turn, before, and after)
+            if (
+              (prevTurnPlayerCp >= 500 && beforePlayerCp >= 500 && afterPlayerCp >= 500) ||
+              (prevTurnPlayerCp <= -500 && beforePlayerCp <= -500 && afterPlayerCp <= -500)
+            ) {
               shiftCounts.no_impact++;
             } else {
-              const deltaCp = afterPlayerCp - beforePlayerCp;
-              if (deltaCp > 70) {
-                shiftCounts.positive++;
-              } else if (deltaCp < -70) {
+              const moveDeltaCp = afterPlayerCp - beforePlayerCp;
+              const turnDeltaCp = afterPlayerCp - prevTurnPlayerCp;
+              if (moveDeltaCp < -70) {
                 shiftCounts.negative++;
+              } else if (turnDeltaCp > 70) {
+                shiftCounts.positive++;
               } else {
                 shiftCounts.average++;
               }
             }
+
+            prevTurnWhiteCp = afterWhiteCp;
           }
 
           return {
@@ -8294,6 +9043,9 @@
         DELETE FROM position_moves_daily;
         DELETE FROM game_reviews;
       `);
+      try {
+        state.db.run('VACUUM;');
+      } catch (e) { }
       state.analysisQueue = [];
       await persistDatabaseToIndexedDBNow();
       updateDatabaseStatsBadge();
@@ -8600,6 +9352,8 @@
         if (state.currentDisplayedSnapshot?.lines?.[0]) {
           const top = state.currentDisplayedSnapshot.lines[0];
           updateEvalBarUI('explorer', top.whiteCp, top.scoreLabel, state.flipped);
+        } else {
+          updateEvalBarUI('explorer', 0, '...', state.flipped);
         }
       });
       document.getElementById('btn-reset-board')?.addEventListener('click', () => {
@@ -8666,7 +9420,6 @@
         if (state.enginePaused) {
           pauseIcon?.classList.add('hidden');
           playIcon?.classList.remove('hidden');
-          if (state.engineBusy) sendUci('stop');
         } else {
           playIcon?.classList.add('hidden');
           pauseIcon?.classList.remove('hidden');
@@ -8902,6 +9655,7 @@
       syncCustomDatePickerUI();
       applyGlobalDateRangeFilter(false);
       startEngineAnalysisForCurrentBoard();
+      refreshStorageStatsAsync();
 
       if (state.db && state.pendingPositionRebuildMode) {
         const mode = state.pendingPositionRebuildMode;
