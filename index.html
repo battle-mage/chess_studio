@@ -4,7 +4,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chess Analytics Studio v1.9.9 — Paths, Game Review &amp; Trends</title>
+  <title>Chess Analytics Studio — Chess Play Patterns, Opening Paths, Game Analysis &amp; Trends</title>
+  <meta name="description"
+    content="Free browser-based chess analytics tool for Chess.com and Lichess players. Analyse play patterns, explore opening paths and winrates, run Stockfish 19 game reviews, and track accuracy and performance trends over time." />
+  <meta name="keywords"
+    content="chess analytics, chess play patterns, chess opening paths, opening winrates, Chess.com analysis, Lichess analysis, Stockfish 19 game review, chess performance trends, chess accuracy graphs, chess move classifications, chess repertoire explorer" />
+  <meta name="author" content="Chess Analytics Studio" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#1e1b18" />
+  <meta name="application-name" content="Chess Analytics Studio" />
+  <link rel="canonical" href="https://chessanal.com/" />
+
+  <!-- Site Icons & Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://chessanal.com/" />
+  <meta property="og:site_name" content="Chess Analytics Studio" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Chess Analytics Studio — Chess Play Patterns, Opening Paths &amp; Game Analysis" />
+  <meta property="og:description"
+    content="Explore your Chess.com and Lichess opening paths and winrates, analyse play patterns, run Stockfish 19 full-game reviews, and track accuracy &amp; performance graphs over time — locally in your browser." />
+  <meta property="og:image" content="https://chessanal.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt"
+    content="Chess Analytics Studio — Opening paths &amp; winrates, Stockfish 19 game review, and performance trends" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Chess Analytics Studio — Chess Play Patterns, Opening Paths &amp; Game Analysis" />
+  <meta name="twitter:description"
+    content="Free browser-based chess analytics for Chess.com &amp; Lichess: opening paths, winrates, Stockfish 19 game reviews, and performance trends over time." />
+  <meta name="twitter:image" content="https://chessanal.com/og-image.png" />
+
+  <!-- Structured Data (Schema.org WebApplication) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Chess Analytics Studio",
+      "url": "https://chessanal.com/",
+      "image": "https://chessanal.com/og-image.png",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "browserRequirements": "Requires JavaScript and WebAssembly",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free browser-based chess analytics tool for Chess.com and Lichess players to analyse chess play patterns, opening paths and winrates, Stockfish 19 game reviews, and accuracy and move-classification performance trends over time.",
+      "featureList": [
+        "Chess.com and Lichess game synchronization into a local SQLite database",
+        "Interactive opening paths explorer with recorded move frequencies and win/draw/loss winrates",
+        "In-browser Stockfish 19 Lite and Full position analysis and full-game review queue",
+        "Evaluation advantage timeline and interactive what-if branch exploration",
+        "Performance trends and graphs over time across 13 move classifications, eval-shift groups, and accuracy percentage"
+      ]
+    }
+  </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -311,6 +375,18 @@
 
     .games-open-btn:hover {
       background-color: #c2793c;
+    }
+
+    details#about-app-details summary {
+      list-style: none;
+    }
+
+    details#about-app-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details#about-app-details[open] .about-chevron {
+      transform: rotate(180deg);
     }
   </style>
 </head>
@@ -1518,6 +1594,94 @@
       </div>
     </div>
   </main>
+
+  <!-- SITE FOOTER: COLLAPSIBLE ABOUT / SEO OVERVIEW & SUPPORT THE AUTHOR -->
+  <footer class="mt-auto border-t border-slate-800/80 bg-obsidian-900/75">
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <!-- Compact Collapsible Functionality Overview (SEO-friendly native <details>) -->
+      <section aria-label="About Chess Analytics Studio">
+        <details id="about-app-details"
+          class="rounded-xl bg-obsidian-950/85 border border-slate-800/90 overflow-hidden">
+          <summary
+            class="px-3.5 py-2 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-obsidian-850/70 transition">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+              <span class="text-xs font-bold text-slate-200">About Chess Analytics Studio</span>
+              <span class="text-[11px] text-slate-400 truncate">
+                Analyse chess play patterns, opening paths &amp; winrates, Stockfish 19 game reviews, and performance trends over time
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-mono text-accent-300 shrink-0">
+              <span>Details</span>
+              <svg class="about-chevron w-3.5 h-3.5 transition-transform duration-150" fill="none" stroke="currentColor"
+                stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+
+          <div class="px-4 py-3.5 border-t border-slate-800/80 text-xs text-slate-300 flex flex-col gap-3">
+            <p class="leading-relaxed text-slate-300">
+              <strong class="text-white">Chess Analytics Studio</strong> (<span class="font-mono text-accent-300">chessanal.com</span>)
+              is a free, local-first chess analysis workspace built for <strong class="text-slate-100">Chess.com</strong> and
+              <strong class="text-slate-100">Lichess</strong> players. Sync your match history directly into your browser to uncover
+              recurring play patterns, compare winrates across openings and board setups, review full games with Stockfish 19, and monitor
+              how your accuracy and move quality evolve over time.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
+                <h2 class="text-xs font-bold text-white mb-1">Opening Paths &amp; Winrates</h2>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Step through any board setup or opening line to inspect your recorded moves, play share, and win/draw/loss winrates as White or Black with interactive board arrows.
+                </p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
+                <h2 class="text-xs font-bold text-white mb-1">Stockfish 19 Game Analysis</h2>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Queue full-game reviews powered by in-browser Stockfish 19 Lite or Full, inspect the evaluation advantage timeline, and test alternative variations on any ply.
+                </p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
+                <h2 class="text-xs font-bold text-white mb-1">Trends &amp; Performance Graphs</h2>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Track your chess progress over days, weeks, months, or individual matches across accuracy %, 13 move classifications, and grouped evaluation-shift categories.
+                </p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
+                <h2 class="text-xs font-bold text-white mb-1">Private Local SQLite Storage</h2>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Your games, indexed positions, and engine evaluations stay locally in your browser with one-click SQLite backup and import—no sign-up or server uploads required.
+                </p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Bottom Row: Brand Info + Support the Author Ko-Fi Button -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-slate-300">Chess Analytics Studio</span>
+          <span class="text-slate-600">•</span>
+          <span class="font-mono text-slate-400">chessanal.com</span>
+          <span class="hidden sm:inline text-slate-600">•</span>
+          <span class="hidden sm:inline text-slate-500">Local-first Chess.com &amp; Lichess analytics</span>
+        </div>
+
+        <a id="btn-support-author" href="https://ko-fi.com/battle_mage" target="_blank" rel="noopener noreferrer"
+          title="Support the author on Ko-fi"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-accent-600 to-amber-600 hover:from-accent-500 hover:to-amber-500 border border-amber-400/40 text-white font-semibold text-xs shadow-md shadow-black/40 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h10.25A2.25 2.25 0 0 1 18 8.25v.25h.75A3.25 3.25 0 0 1 22 11.75v.5a3.25 3.25 0 0 1-3.25 3.25H18v.25A3.25 3.25 0 0 1 14.75 19H7.25A3.25 3.25 0 0 1 4 15.75V7.5Z"
+              fill="#fff7ed" stroke="#3a2517" stroke-width="1.3" stroke-linejoin="round" />
+            <path d="M18 10.25h.75a1.5 1.5 0 0 1 0 3H18v-3Z" fill="#a86228" />
+            <path d="M11 15.2s-3.1-1.95-3.1-3.95a1.85 1.85 0 0 1 3.1-1.35 1.85 1.85 0 0 1 3.1 1.35c0 2-3.1 3.95-3.1 3.95Z"
+              fill="#ef4444" />
+          </svg>
+          <span>Support the author</span>
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <!-- DEDICATED STOCKFISH UCI ENGINE WEB WORKER -->
   <script id="engine-worker" type="javascript/worker">
