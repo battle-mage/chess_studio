@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chess Analytics Studio — Chess Play Patterns, Opening Paths, Game Analysis &amp; Trends</title>
+  th <title>Chess Analytics Studio — Chess Play Patterns, Opening Paths, Game Analysis &amp; Trends</title>
   <meta name="description"
     content="Free browser-based chess analytics tool for Chess.com and Lichess players. Analyse play patterns, explore opening paths and winrates, run Stockfish 19 game reviews, and track accuracy and performance trends over time." />
   <meta name="keywords"
@@ -37,7 +37,8 @@
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Chess Analytics Studio — Chess Play Patterns, Opening Paths &amp; Game Analysis" />
+  <meta name="twitter:title"
+    content="Chess Analytics Studio — Chess Play Patterns, Opening Paths &amp; Game Analysis" />
   <meta name="twitter:description"
     content="Free browser-based chess analytics for Chess.com &amp; Lichess: opening paths, winrates, Stockfish 19 game reviews, and performance trends over time." />
   <meta name="twitter:image" content="https://chessanal.com/og-image.png" />
@@ -864,12 +865,14 @@
           <span class="inline-block w-2 h-2 rounded-full bg-accent-400 shrink-0"></span>
           <span id="db-stats-label">SQLite ready: 0 games • 0 positions indexed</span>
           <span class="hidden sm:inline text-slate-700 select-none">|</span>
-          <span id="app-storage-stats"
-            title="Local browser storage used by cached database and cached engine"
+          <span id="app-storage-stats" title="Local browser storage used by cached database and cached engine"
             class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-obsidian-900 border border-slate-800/90 font-mono text-[11px] text-slate-300">
             <span class="text-slate-400">Storage:</span>
             <span id="storage-total-label" class="text-white font-semibold">0 B</span>
-            <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB: <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0 B</span></span><span class="text-slate-600">)</span></span>
+            <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB:
+                <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span
+                id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0
+                  B</span></span><span class="text-slate-600">)</span></span>
           </span>
           <span id="sync-status-bar" class="hidden"></span>
         </div>
@@ -1049,14 +1052,6 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <label
-              class="inline-flex items-center gap-1 bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-300"
-              title="Target search depth (any number, or leave blank for infinite)">
-              <span class="text-slate-400">Depth:</span>
-              <input id="input-live-depth" type="number" min="1" step="1" value="18" placeholder="∞"
-                class="w-12 bg-transparent text-white font-mono text-[11px] focus:outline-none text-center" />
-            </label>
-
             <select id="select-multipv" title="Number of candidate engine lines (Multi-PV)"
               class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
               <option value="1">1 line</option>
@@ -1221,8 +1216,8 @@
               <span id="queue-status-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
               <span id="queue-status-label">Queue: 0 matches</span>
             </span>
-            <svg id="queue-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0" fill="none"
-              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg id="queue-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0"
+              fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
@@ -1607,7 +1602,8 @@
             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
               <span class="text-xs font-bold text-slate-200">About Chess Analytics Studio</span>
               <span class="text-[11px] text-slate-400 truncate">
-                Analyse chess play patterns, opening paths &amp; winrates, Stockfish 19 game reviews, and performance trends over time
+                Analyse chess play patterns, opening paths &amp; winrates, Stockfish 19 game reviews, and performance
+                trends over time
               </span>
             </div>
             <span class="inline-flex items-center gap-1 text-[11px] font-mono text-accent-300 shrink-0">
@@ -1621,35 +1617,43 @@
 
           <div class="px-4 py-3.5 border-t border-slate-800/80 text-xs text-slate-300 flex flex-col gap-3">
             <p class="leading-relaxed text-slate-300">
-              <strong class="text-white">Chess Analytics Studio</strong> (<span class="font-mono text-accent-300">chessanal.com</span>)
-              is a free, local-first chess analysis workspace built for <strong class="text-slate-100">Chess.com</strong> and
-              <strong class="text-slate-100">Lichess</strong> players. Sync your match history directly into your browser to uncover
-              recurring play patterns, compare winrates across openings and board setups, review full games with Stockfish 19, and monitor
+              <strong class="text-white">Chess Analytics Studio</strong> (<span
+                class="font-mono text-accent-300">chessanal.com</span>)
+              is a free, local-first chess analysis workspace built for <strong
+                class="text-slate-100">Chess.com</strong> and
+              <strong class="text-slate-100">Lichess</strong> players. Sync your match history directly into your
+              browser to uncover
+              recurring play patterns, compare winrates across openings and board setups, review full games with
+              Stockfish 19, and monitor
               how your accuracy and move quality evolve over time.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
                 <h2 class="text-xs font-bold text-white mb-1">Opening Paths &amp; Winrates</h2>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                  Step through any board setup or opening line to inspect your recorded moves, play share, and win/draw/loss winrates as White or Black with interactive board arrows.
+                  Step through any board setup or opening line to inspect your recorded moves, play share, and
+                  win/draw/loss winrates as White or Black with interactive board arrows.
                 </p>
               </div>
               <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
                 <h2 class="text-xs font-bold text-white mb-1">Stockfish 19 Game Analysis</h2>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                  Queue full-game reviews powered by in-browser Stockfish 19 Lite or Full, inspect the evaluation advantage timeline, and test alternative variations on any ply.
+                  Queue full-game reviews powered by in-browser Stockfish 19 Lite or Full, inspect the evaluation
+                  advantage timeline, and test alternative variations on any ply.
                 </p>
               </div>
               <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
                 <h2 class="text-xs font-bold text-white mb-1">Trends &amp; Performance Graphs</h2>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                  Track your chess progress over days, weeks, months, or individual matches across accuracy %, 13 move classifications, and grouped evaluation-shift categories.
+                  Track your chess progress over days, weeks, months, or individual matches across accuracy %, 13 move
+                  classifications, and grouped evaluation-shift categories.
                 </p>
               </div>
               <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
                 <h2 class="text-xs font-bold text-white mb-1">Private Local SQLite Storage</h2>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                  Your games, indexed positions, and engine evaluations stay locally in your browser with one-click SQLite backup and import—no sign-up or server uploads required.
+                  Your games, indexed positions, and engine evaluations stay locally in your browser with one-click
+                  SQLite backup and import—no sign-up or server uploads required.
                 </p>
               </div>
             </div>
@@ -1671,10 +1675,12 @@
           title="Support the author on Ko-fi"
           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-accent-600 to-amber-600 hover:from-accent-500 hover:to-amber-500 border border-amber-400/40 text-white font-semibold text-xs shadow-md shadow-black/40 transition cursor-pointer">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h10.25A2.25 2.25 0 0 1 18 8.25v.25h.75A3.25 3.25 0 0 1 22 11.75v.5a3.25 3.25 0 0 1-3.25 3.25H18v.25A3.25 3.25 0 0 1 14.75 19H7.25A3.25 3.25 0 0 1 4 15.75V7.5Z"
+            <path
+              d="M4 7.5A1.5 1.5 0 0 1 5.5 6h10.25A2.25 2.25 0 0 1 18 8.25v.25h.75A3.25 3.25 0 0 1 22 11.75v.5a3.25 3.25 0 0 1-3.25 3.25H18v.25A3.25 3.25 0 0 1 14.75 19H7.25A3.25 3.25 0 0 1 4 15.75V7.5Z"
               fill="#fff7ed" stroke="#3a2517" stroke-width="1.3" stroke-linejoin="round" />
             <path d="M18 10.25h.75a1.5 1.5 0 0 1 0 3H18v-3Z" fill="#a86228" />
-            <path d="M11 15.2s-3.1-1.95-3.1-3.95a1.85 1.85 0 0 1 3.1-1.35 1.85 1.85 0 0 1 3.1 1.35c0 2-3.1 3.95-3.1 3.95Z"
+            <path
+              d="M11 15.2s-3.1-1.95-3.1-3.95a1.85 1.85 0 0 1 3.1-1.35 1.85 1.85 0 0 1 3.1 1.35c0 2-3.1 3.95-3.1 3.95Z"
               fill="#ef4444" />
           </svg>
           <span>Support the author</span>
@@ -2168,14 +2174,12 @@
       sf19FullBundle: null,
       engineMode: 'variations',
       enginePaused: false,
-      liveTargetDepth: 18,
       multiPV: 4,
       reviewMultiPV: 3,
       pendingSearch: null,
       stopWatchdogTimer: null,
       liveFen: START_FEN,
       liveSearchMultiPV: 4,
-      liveActiveTargetDepth: 18,
       liveLines: {},
       liveDepthBuckets: {},
       liveExpectedLines: 4,
@@ -2212,7 +2216,8 @@
         branchCursor: -1,
         multiPV: 3,
         bgFen: '',
-        bgTargetDepth: 16,
+        bgSearchMultiPV: 3,
+        bgSearchActive: false,
         bgLines: {},
         bgDepthBuckets: {},
         bgExpectedLines: 3,
@@ -3191,8 +3196,9 @@
       await savePreferredEngineVersion(version);
       updateEngineVersionSelectorUI();
       initStockfishWorker();
-      startEngineAnalysisForCurrentBoard();
-      if (state.activeTab === 'games' && state.gameReview.activeGame) {
+      if (state.activeTab === 'variations') {
+        startEngineAnalysisForCurrentBoard();
+      } else if (state.activeTab === 'games' && state.gameReview.activeGame) {
         const activePos = getActiveReviewPosition();
         if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
       }
@@ -5917,6 +5923,7 @@
       state.engineReady = false;
       state.engineBusy = false;
       state.liveSearchActive = false;
+      state.gameReview.bgSearchActive = false;
       state.pendingSearch = null;
       if (state.stopWatchdogTimer) {
         clearTimeout(state.stopWatchdogTimer);
@@ -5961,8 +5968,11 @@
         state.engineReady = true;
         if (state.pendingSearch) {
           dispatchPendingSearchNow();
-        } else {
+        } else if (state.activeTab === 'variations') {
           startEngineAnalysisForCurrentBoard();
+        } else if (state.activeTab === 'games' && state.gameReview.activeGame) {
+          const activePos = getActiveReviewPosition();
+          if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
         }
         return;
       }
@@ -6163,9 +6173,9 @@
       state.engineMode = req.mode;
 
       if (req.mode === 'variations') {
+        state.gameReview.bgSearchActive = false;
         state.liveFen = req.fen;
         state.liveSearchMultiPV = req.multiPV;
-        state.liveActiveTargetDepth = req.targetDepth || 26;
         state.liveLines = {};
         state.liveDepthBuckets = {};
         state.liveMaxDepth = 0;
@@ -6175,11 +6185,13 @@
       } else if (req.mode === 'game_review_bg') {
         state.liveSearchActive = false;
         state.gameReview.bgFen = req.fen;
+        state.gameReview.bgSearchMultiPV = req.multiPV;
         state.gameReview.bgLines = {};
         state.gameReview.bgDepthBuckets = {};
         state.gameReview.bgMaxDepth = 0;
         state.gameReview.bgLastRenderedDepth = 0;
         state.gameReview.bgHighestSeenDepth = 0;
+        state.gameReview.bgSearchActive = true;
       }
 
       sendUci(`setoption name MultiPV value ${req.multiPV}`);
@@ -6187,7 +6199,7 @@
       if (req.targetDepth && Number.isFinite(req.targetDepth)) {
         sendUci(`go depth ${req.targetDepth}`);
       } else {
-        sendUci('go depth 26');
+        sendUci('go infinite');
       }
     }
 
@@ -6210,6 +6222,20 @@
         }
       }
       if (state.engineBusy && state.engineMode === 'variations') {
+        sendUci('stop');
+      }
+    }
+
+    function stopActiveReviewSearch() {
+      state.gameReview.bgSearchActive = false;
+      if (state.pendingSearch?.mode === 'game_review_bg') {
+        state.pendingSearch = null;
+        if (state.stopWatchdogTimer) {
+          clearTimeout(state.stopWatchdogTimer);
+          state.stopWatchdogTimer = null;
+        }
+      }
+      if (state.engineBusy && state.engineMode === 'game_review_bg') {
         sendUci('stop');
       }
     }
@@ -6279,7 +6305,6 @@
 
       const legalCount = countLegalMovesForFen(cleanFen);
       const expectedLines = Math.max(1, Math.min(multiPV, legalCount || multiPV));
-      const targetDepth = state.liveTargetDepth || 26;
       const cacheKey = getExplorerPositionCacheKey(cleanFen, multiPV);
 
       let initialCached = null;
@@ -6330,7 +6355,7 @@
         return;
       }
 
-      // Avoid restarting an already in-flight search for the exact same setup, Multi-PV, and target depth
+      // Avoid restarting an already in-flight infinite search for the exact same setup & Multi-PV
       const normCleanFen = normalizeFen(cleanFen);
       const alreadyRunningSame =
         state.engineMode === 'variations' &&
@@ -6338,18 +6363,15 @@
         state.liveSearchActive &&
         !state.pendingSearch &&
         normalizeFen(state.liveFen) === normCleanFen &&
-        state.liveSearchMultiPV === multiPV &&
-        state.liveActiveTargetDepth === targetDepth;
+        state.liveSearchMultiPV === multiPV;
       const alreadyQueuedSame =
         state.pendingSearch?.mode === 'variations' &&
         normalizeFen(state.pendingSearch.fen) === normCleanFen &&
-        state.pendingSearch.multiPV === multiPV &&
-        (state.pendingSearch.targetDepth || 26) === targetDepth;
+        state.pendingSearch.multiPV === multiPV;
       if (alreadyRunningSame || alreadyQueuedSame) {
         return;
       }
 
-      state.liveActiveTargetDepth = targetDepth;
       state.liveSearchMultiPV = multiPV;
       state.liveFen = cleanFen;
       state.liveLines = {};
@@ -6377,19 +6399,6 @@
         renderEngineLinesSnapshot(null, false, 'Computing candidate engine lines...');
       }
 
-      if (initialCached && initialCached.exactCount && initialCached.depth >= targetDepth) {
-        stopActiveVariationsSearch();
-        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
-        if (statusBadge) {
-          statusBadge.textContent = `Cached (D${initialCached.depth})`;
-          statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30';
-        }
-        if (subtitle) {
-          subtitle.textContent = `Instant cache hit • Depth ${initialCached.depth} • ${expectedLines} line${expectedLines === 1 ? '' : 's'}`;
-        }
-        return;
-      }
-
       if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-accent-400 animate-pulse shrink-0';
       if (statusBadge) {
         statusBadge.textContent = initialCached ? `Deepening (D${initialCached.depth})` : 'Analyzing';
@@ -6397,12 +6406,12 @@
       }
       if (subtitle) {
         subtitle.textContent = initialCached
-          ? `Cached D${initialCached.depth} • Searching to Depth ${targetDepth} • Multi-PV ${multiPV}...`
-          : `Searching to Depth ${targetDepth} • Multi-PV ${multiPV}...`;
+          ? `Cached D${initialCached.depth} • Deepening (∞) • Multi-PV ${multiPV}...`
+          : `Searching (∞) • Multi-PV ${multiPV}...`;
       }
 
       state.liveSearchActive = false;
-      requestEngineSearch(cleanFen, multiPV, 'variations', targetDepth);
+      requestEngineSearch(cleanFen, multiPV, 'variations', null);
     }
 
     function handleVariationsInfo(parsed) {
@@ -6489,13 +6498,19 @@
             statusBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-accent-500/15 text-accent-300 border border-accent-500/30';
           }
         }
+
+        // Prune older depth buckets to keep memory flat during long infinite runs
+        for (const dStr of Object.keys(state.liveDepthBuckets)) {
+          if (parseInt(dStr, 10) < readyDepth) {
+            delete state.liveDepthBuckets[dStr];
+          }
+        }
       }
 
       const subtitle = document.getElementById('engine-subtitle');
       if (subtitle) {
-        const targetD = state.liveActiveTargetDepth || state.liveTargetDepth || 26;
         const npsStr = formatted.nps ? ` • ${(formatted.nps / 1000).toFixed(0)}k n/s` : '';
-        subtitle.textContent = `Depth ${state.liveMaxDepth} / ${targetD} • ${expected} line${expected === 1 ? '' : 's'}${npsStr}`;
+        subtitle.textContent = `Depth ${state.liveMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr}`;
       }
     }
 
@@ -6662,14 +6677,11 @@
 
       const terminalEval = getTerminalPositionEvaluation(cleanFen, multiPV);
       if (terminalEval) {
+        stopActiveReviewSearch();
         gr.bgFen = cleanFen;
         gr.bgLines = {};
         gr.bgDepthBuckets = {};
         gr.displayedLines = terminalEval.lines;
-        state.pendingSearch = null;
-        if (state.engineBusy && state.engineMode === 'game_review_bg') {
-          sendUci('stop');
-        }
         updateEvalBarUI('review', terminalEval.lines[0].whiteCp, terminalEval.lines[0].scoreLabel, gr.flipped);
         renderReviewSuggestedLines(terminalEval.lines, 99, false, false);
         renderReviewChessboard();
@@ -6679,9 +6691,24 @@
         return;
       }
 
+      const normCleanFen = normalizeFen(cleanFen);
+      const alreadyRunningSame =
+        state.engineMode === 'game_review_bg' &&
+        state.engineBusy &&
+        gr.bgSearchActive &&
+        !state.pendingSearch &&
+        normalizeFen(gr.bgFen) === normCleanFen &&
+        gr.bgSearchMultiPV === multiPV;
+      const alreadyQueuedSame =
+        state.pendingSearch?.mode === 'game_review_bg' &&
+        normalizeFen(state.pendingSearch.fen) === normCleanFen &&
+        state.pendingSearch.multiPV === multiPV;
+      if (alreadyRunningSame || alreadyQueuedSame) {
+        return;
+      }
+
       const legalCount = countLegalMovesForFen(cleanFen);
       const expectedLines = Math.max(1, Math.min(multiPV, legalCount || multiPV));
-      const targetDepth = Math.max(16, state.liveTargetDepth || 18);
       const cacheKey = getReviewPositionCacheKey(cleanFen, multiPV);
 
       let initialCached = null;
@@ -6705,7 +6732,7 @@
         }
       }
 
-      gr.bgTargetDepth = targetDepth;
+      gr.bgSearchMultiPV = multiPV;
       gr.bgFen = cleanFen;
       gr.bgLines = {};
       gr.bgDepthBuckets = {};
@@ -6734,22 +6761,10 @@
         renderReviewChessboard();
       }
 
-      if (initialCached && initialCached.exactCount && initialCached.depth >= targetDepth) {
-        state.pendingSearch = null;
-        if (state.engineBusy && state.engineMode === 'game_review_bg') {
-          sendUci('stop');
-        }
-        const top = initialCached.lines[0];
-        const srcTag = initialCached.isSaved ? 'Saved' : 'Cached';
-        if (headlineEl) headlineEl.textContent = `Analysis Ready (${top?.scoreLabel || '0.00'} at Depth ${initialCached.depth} • ${srcTag})`;
-        if (statusEl) statusEl.textContent = `${srcTag} Depth ${initialCached.depth} • ${expectedLines} line${expectedLines === 1 ? '' : 's'} • ${state.engineName}`;
-        if (pulseDot) pulseDot.className = 'w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0';
-        return;
-      }
-
       if (headlineEl) {
         if (initialCached) {
-          headlineEl.textContent = `Cached D${initialCached.depth} • Deepening with ${state.engineName}...`;
+          const srcTag = initialCached.isSaved ? 'Saved' : 'Cached';
+          headlineEl.textContent = `${srcTag} D${initialCached.depth} • Deepening with ${state.engineName}...`;
         } else {
           headlineEl.textContent = isBranch
             ? `Analysing Branch with ${state.engineName}...`
@@ -6757,11 +6772,12 @@
         }
       }
       if (statusEl) {
-        statusEl.textContent = `Searching to Depth ${targetDepth} (Multi-PV ${multiPV})...`;
+        statusEl.textContent = `Searching (∞) • Multi-PV ${multiPV} • ${state.engineName}`;
       }
       if (pulseDot) pulseDot.className = 'w-3.5 h-3.5 rounded-full bg-accent-400 animate-pulse shrink-0';
 
-      requestEngineSearch(cleanFen, multiPV, 'game_review_bg', targetDepth);
+      gr.bgSearchActive = false;
+      requestEngineSearch(cleanFen, multiPV, 'game_review_bg', null);
     }
 
     function startInfiniteGameReviewAnalysis(fen, isBranch) {
@@ -6769,14 +6785,15 @@
     }
 
     function handleGameReviewBgInfo(parsed) {
+      const gr = state.gameReview;
+      if (!gr.bgSearchActive || state.pendingSearch) return;
       const activePos = getActiveReviewPosition();
       if (!activePos) return;
-      const gr = state.gameReview;
       const cleanFen = sanitizeFenForEngine(activePos.fen);
       if (normalizeFen(cleanFen) !== normalizeFen(gr.bgFen)) return;
 
-      const multiPV = Math.max(1, Number(gr.multiPV) || 3);
-      if (parsed.multipv > multiPV) return;
+      const multiPV = Math.max(1, Number(gr.bgSearchMultiPV) || Number(gr.multiPV) || 3);
+      if (parsed.multipv < 1 || parsed.multipv > multiPV || parsed.depth <= 0) return;
 
       const formatted = formatEngineLineForFen(cleanFen, parsed);
       gr.bgLines[parsed.multipv] = {
@@ -6825,7 +6842,13 @@
 
         const cacheKey = getReviewPositionCacheKey(cleanFen, multiPV);
         const prevCache = state.reviewSeenPositions.get(cacheKey);
-        if (!prevCache || readyDepth >= prevCache.depth) {
+        const prevLinesLen = prevCache?.lines?.length || 0;
+        const shouldUpdateCache =
+          !prevCache ||
+          (fullSet.length >= expected && prevLinesLen < expected) ||
+          (fullSet.length >= prevLinesLen && readyDepth > prevCache.depth) ||
+          (fullSet.length > prevLinesLen && readyDepth >= prevCache.depth);
+        if (shouldUpdateCache) {
           state.reviewSeenPositions.set(cacheKey, { depth: readyDepth, lines: fullSet });
         }
 
@@ -6838,26 +6861,41 @@
           const top = fullSet[0];
           if (top) {
             updateEvalBarUI('review', top.whiteCp, top.scoreLabel, gr.flipped);
+            const headlineEl = document.getElementById('rev-prominent-headline');
+            if (headlineEl) {
+              headlineEl.textContent = `Live Analysis (${top.scoreLabel} at Depth ${readyDepth}) • Deepening...`;
+            }
           }
           renderReviewSuggestedLines(fullSet, readyDepth, false, false);
           renderReviewChessboard();
+        }
+
+        // Prune older depth buckets to keep memory flat during long infinite runs
+        for (const dStr of Object.keys(gr.bgDepthBuckets)) {
+          if (parseInt(dStr, 10) < readyDepth) {
+            delete gr.bgDepthBuckets[dStr];
+          }
         }
       }
 
       const statusEl = document.getElementById('rev-engine-status');
       if (statusEl) {
-        statusEl.textContent = `Depth ${gr.bgMaxDepth} / ${gr.bgTargetDepth} • ${expected} line${expected === 1 ? '' : 's'} • ${state.engineName}`;
+        const npsStr = formatted.nps ? ` • ${(formatted.nps / 1000).toFixed(0)}k n/s` : '';
+        statusEl.textContent = `Depth ${gr.bgMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr} • ${state.engineName}`;
       }
     }
 
     function finalizeGameReviewSearchOnBestmove() {
+      const gr = state.gameReview;
+      if (!gr.bgSearchActive) return;
+      gr.bgSearchActive = false;
+
       const activePos = getActiveReviewPosition();
       if (!activePos) return;
-      const gr = state.gameReview;
       const cleanFen = sanitizeFenForEngine(activePos.fen);
       if (normalizeFen(cleanFen) !== normalizeFen(gr.bgFen)) return;
 
-      const multiPV = Math.max(1, Number(gr.multiPV) || 3);
+      const multiPV = Math.max(1, Number(gr.bgSearchMultiPV) || Number(gr.multiPV) || 3);
       const expected = Math.max(1, gr.bgExpectedLines || 1);
 
       // Prefer the highest depth that has a full set of expected lines
@@ -6893,17 +6931,30 @@
         }
       }
 
-      if (finalLines.length === 0) return;
+      const headlineEl = document.getElementById('rev-prominent-headline');
+      const statusEl = document.getElementById('rev-engine-status');
+      const pulseDot = document.getElementById('rev-status-pulse-dot');
+
+      if (finalLines.length === 0) {
+        if (pulseDot) pulseDot.className = 'w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0';
+        return;
+      }
 
       const cacheKey = getReviewPositionCacheKey(cleanFen, multiPV);
       const prevCache = state.reviewSeenPositions.get(cacheKey);
-      if (!prevCache || finalDepth >= prevCache.depth) {
+      const prevLinesLen = prevCache?.lines?.length || 0;
+      const shouldUpdateCache =
+        !prevCache ||
+        (finalLines.length >= expected && prevLinesLen < expected) ||
+        (finalLines.length >= prevLinesLen && finalDepth > prevCache.depth) ||
+        (finalLines.length > prevLinesLen && finalDepth >= prevCache.depth);
+      if (shouldUpdateCache) {
         state.reviewSeenPositions.set(cacheKey, { depth: finalDepth, lines: finalLines });
       }
 
       const shouldUpdateFinalUi =
         !gr.bgCachedExactCount ||
-        finalDepth >= gr.bgCachedDepth ||
+        finalDepth > gr.bgCachedDepth ||
         gr.displayedLines.length === 0;
       if (shouldUpdateFinalUi) {
         gr.bgLastRenderedDepth = Math.max(gr.bgLastRenderedDepth, finalDepth);
@@ -6913,11 +6964,13 @@
         renderReviewSuggestedLines(finalLines, finalDepth, false, false);
         renderReviewChessboard();
 
-        const headlineEl = document.getElementById('rev-prominent-headline');
-        const statusEl = document.getElementById('rev-engine-status');
-        const pulseDot = document.getElementById('rev-status-pulse-dot');
         if (headlineEl) headlineEl.textContent = `Analysis Ready (${top.scoreLabel} at Depth ${finalDepth})`;
         if (statusEl) statusEl.textContent = `Completed Depth ${finalDepth} • ${finalLines.length} line${finalLines.length === 1 ? '' : 's'} • ${state.engineName}`;
+        if (pulseDot) pulseDot.className = 'w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0';
+      } else {
+        const top = gr.displayedLines[0];
+        if (headlineEl) headlineEl.textContent = `Analysis Ready (${top?.scoreLabel || '0.00'} at Depth ${gr.bgCachedDepth})`;
+        if (statusEl) statusEl.textContent = `Cached Depth ${gr.bgCachedDepth} • ${expected} line${expected === 1 ? '' : 's'} • ${state.engineName}`;
         if (pulseDot) pulseDot.className = 'w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0';
       }
     }
@@ -7570,7 +7623,7 @@
       tr.className = `${rowData.isReviewed
         ? 'bg-sky-950/20 hover:bg-sky-900/25 border-b border-slate-800/80'
         : 'bg-obsidian-950/60 hover:bg-obsidian-850/90 border-b border-slate-800/80'
-      } transition cursor-pointer`;
+        } transition cursor-pointer`;
 
       const accTd = tr.querySelector('[data-cell-acc]');
       if (accTd) accTd.innerHTML = accCellHtml;
@@ -7870,7 +7923,8 @@
         branchCursor: -1,
         multiPV: activeMultiPv,
         bgFen: '',
-        bgTargetDepth: 16,
+        bgSearchMultiPV: activeMultiPv,
+        bgSearchActive: false,
         bgLines: {},
         bgDepthBuckets: {},
         bgExpectedLines: activeMultiPv,
@@ -7911,6 +7965,7 @@
     }
 
     function closeGameReviewSubview() {
+      stopActiveReviewSearch();
       state.gameReview.activeGame = null;
       document.getElementById('game-review-subview')?.classList.add('hidden');
       document.getElementById('games-list-subview')?.classList.remove('hidden');
@@ -8515,16 +8570,26 @@
       if (btnGraphs) btnGraphs.className = inactiveBtnCls;
 
       if (tab === 'games') {
+        stopActiveVariationsSearch();
         viewGames?.classList.remove('hidden');
         viewGames?.classList.add('flex');
         if (btnGames) btnGames.className = activeBtnCls;
-        renderGamesList();
+        if (state.gameReview.activeGame) {
+          const activePos = getActiveReviewPosition();
+          if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
+        } else {
+          stopActiveReviewSearch();
+          renderGamesList();
+        }
       } else if (tab === 'graphs') {
+        stopActiveVariationsSearch();
+        stopActiveReviewSearch();
         viewGraphs?.classList.remove('hidden');
         viewGraphs?.classList.add('flex');
         if (btnGraphs) btnGraphs.className = activeBtnCls;
         renderGamesClassificationsGraph(false);
       } else {
+        stopActiveReviewSearch();
         state.activeTab = 'variations';
         viewVar?.classList.remove('hidden');
         if (btnVar) btnVar.className = activeBtnCls;
@@ -9563,13 +9628,6 @@
         fenInput.select();
         document.execCommand('copy');
         showToast('FEN copied to clipboard.', 'success');
-      });
-
-      document.getElementById('input-live-depth')?.addEventListener('change', (ev) => {
-        const raw = ev.target.value.trim();
-        const parsed = parseInt(raw, 10);
-        state.liveTargetDepth = raw !== '' && Number.isFinite(parsed) && parsed >= 1 ? parsed : null;
-        startEngineAnalysisForCurrentBoard();
       });
 
       document.getElementById('select-multipv')?.addEventListener('change', (ev) => {
