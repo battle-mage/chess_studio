@@ -456,6 +456,22 @@
     details#about-app-details[open] .about-chevron {
       transform: rotate(180deg);
     }
+
+    .storage-info-wrap .storage-info-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    }
+
+    .storage-info-wrap:hover .storage-info-overlay,
+    .storage-info-wrap:focus-within .storage-info-overlay {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
   </style>
 </head>
 
@@ -788,39 +804,10 @@
       </div>
     </div>
 
-    <!-- MAIN VIEW TABS (3 TOP-LEVEL TABS: PATHS, GAMES, GRAPHS) + PLAYER SYNC CONTROLS -->
+    <!-- ROW 2: PLATFORM & PLAYER INPUTS (LEFT) + STORAGE INFO HOVER BUTTON (RIGHT) -->
     <div class="bg-obsidian-950/90 border-t border-slate-800/70 py-1.5">
       <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5">
-          <button id="tab-btn-variations" type="button"
-            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-accent-600 text-white shadow cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <span>Paths</span>
-          </button>
-
-          <button id="tab-btn-games" type="button"
-            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-obsidian-900 hover:bg-obsidian-800 text-slate-300 border border-slate-800 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-            <span>Games</span>
-            <span id="games-tab-count-badge"
-              class="px-1.5 py-0.2 rounded bg-obsidian-800 text-[10px] font-mono text-slate-300">0</span>
-          </button>
-
-          <button id="tab-btn-graphs" type="button"
-            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-obsidian-900 hover:bg-obsidian-800 text-slate-300 border border-slate-800 cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
-            </svg>
-            <span>Graphs</span>
-          </button>
-        </div>
-
-        <!-- Platform, Username, Configurable Time Range & Load Local / Sync Games Controls -->
+        <!-- Left Side: Platform, Username, Time Range & Load Local / Sync Games Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <select id="platform-select" title="Select target chess platform"
             class="bg-obsidian-900 border border-slate-800 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
@@ -865,7 +852,7 @@
 
             <!-- Simpler 2-Click Custom Date Range Popover -->
             <div id="custom-date-popover"
-              class="hidden absolute right-0 top-full mt-1.5 w-[312px] rounded-xl bg-obsidian-900 border border-slate-700/95 shadow-2xl shadow-black/80 p-3 z-50 flex flex-col gap-2.5">
+              class="hidden absolute left-0 top-full mt-1.5 w-[312px] rounded-xl bg-obsidian-900 border border-slate-700/95 shadow-2xl shadow-black/80 p-3 z-50 flex flex-col gap-2.5">
               <div class="flex flex-wrap items-center gap-1">
                 <button type="button" data-quick-range="7d"
                   class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">7d</button>
@@ -947,42 +934,151 @@
             <span id="sync-btn-text">Sync games</span>
           </button>
         </div>
+
+        <!-- Right Side: Single "Storage Info" Button with Hover Overlay -->
+        <div id="storage-info-wrap" class="storage-info-wrap relative ml-auto shrink-0">
+          <button id="btn-storage-info" type="button" aria-describedby="storage-info-overlay"
+            class="px-3 py-1 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700/90 hover:border-sky-500/50 text-slate-200 hover:text-white text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 12c0 2.21 3.582 4 8 4s8-1.79 8-4" />
+            </svg>
+            <span>Storage Info</span>
+          </button>
+
+          <!-- Hover Overlay Card -->
+          <div id="storage-info-overlay" role="tooltip"
+            class="storage-info-overlay absolute right-0 top-full pt-1.5 w-80 sm:w-96 z-50">
+            <div
+              class="rounded-xl bg-obsidian-900 border border-slate-700/95 shadow-2xl shadow-black/80 p-3.5 flex flex-col gap-3 text-xs">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/90">
+                <span class="font-bold text-white">Storage &amp; SQLite Info</span>
+                <span
+                  class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[10px] font-semibold">Ready</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-lg bg-obsidian-950/90 border border-slate-800 px-2.5 py-2 text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Games</div>
+                  <div id="storage-stat-games" class="text-sm font-mono font-bold text-white mt-0.5">0</div>
+                </div>
+                <div class="rounded-lg bg-obsidian-950/90 border border-slate-800 px-2.5 py-2 text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Positions</div>
+                  <div id="storage-stat-positions" class="text-sm font-mono font-bold text-accent-300 mt-0.5">0</div>
+                </div>
+                <div class="rounded-lg bg-obsidian-950/90 border border-slate-800 px-2.5 py-2 text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Reviewed</div>
+                  <div id="storage-stat-reviews" class="text-sm font-mono font-bold text-sky-300 mt-0.5">0</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-accent-400 shrink-0"></span>
+                <span id="db-stats-label" class="truncate">SQLite ready: 0 games • 0 positions indexed</span>
+              </div>
+
+              <div id="app-storage-stats" class="pt-2.5 border-t border-slate-800/90 flex flex-col gap-1.5 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-300 font-semibold">Total App Cache</span>
+                  <span id="storage-total-label" class="font-mono font-bold text-white">0 B</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Cached SQLite DB</span>
+                  <span id="storage-db-label" class="font-mono text-sky-300">0 B</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-400">Cached Engine</span>
+                  <span id="storage-engine-wrap" class="font-mono text-slate-500"><span id="storage-engine-label">0
+                      B</span></span>
+                </div>
+                <div id="storage-origin-row" class="hidden items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
+                  <span class="text-slate-500">Browser Origin Usage</span>
+                  <span id="storage-origin-label" class="font-mono text-slate-400">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span id="sync-status-bar" class="hidden"></span>
+        </div>
       </div>
     </div>
 
-    <!-- GLOBAL ASYNC LOADING BAR + DB & STORAGE STATS (RESERVED FIXED-HEIGHT SLOT — ZERO UI JUMP) -->
-    <div id="global-loading-bar-wrap" data-active="false"
-      class="bg-obsidian-950/95 border-t border-slate-800/75 min-h-[2.65rem] py-1.5 flex items-center shrink-0">
-      <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center gap-1.5">
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] font-mono leading-none">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="global-loading-dot"
-              class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
-            <span id="global-loading-label" class="text-slate-500 truncate transition-colors">Idle • Sync &amp; indexing
-              status</span>
+    <!-- ROW 3: 50% / 50% SPLIT STATUS ROW — SYNC STATUS (LEFT) + PERMANENT QUEUE STATUS (RIGHT) -->
+    <div class="bg-obsidian-950/95 border-t border-slate-800/75 min-h-[2.65rem] py-1.5 flex items-center shrink-0">
+      <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-4 items-center">
+        <!-- Left Half: Sync Status (Reserved Fixed-Height Slot — Zero UI Jump) -->
+        <div id="global-loading-bar-wrap" data-active="false"
+          class="min-w-0 flex flex-col justify-center gap-1">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1rem]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="global-loading-dot"
+                class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
+              <span id="global-loading-label" class="text-slate-500 truncate transition-colors">Idle • Sync &amp;
+                indexing status</span>
+            </div>
             <span id="global-loading-pct" class="text-slate-600 font-bold shrink-0"></span>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-slate-400 font-sans text-xs">
-            <span class="inline-block w-2 h-2 rounded-full bg-accent-400 shrink-0"></span>
-            <span id="db-stats-label">SQLite ready: 0 games • 0 positions indexed</span>
-            <span class="hidden sm:inline text-slate-700 select-none">|</span>
-            <span id="app-storage-stats" title="Local browser storage used by cached database and cached engine"
-              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-obsidian-900 border border-slate-800/90 font-mono text-[11px] text-slate-300">
-              <span class="text-slate-400">Storage:</span>
-              <span id="storage-total-label" class="text-white font-semibold">0 B</span>
-              <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB:
-                  <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span
-                  id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0
-                    B</span></span><span class="text-slate-600">)</span></span>
-            </span>
-            <span id="sync-status-bar" class="hidden"></span>
+          <div class="w-full h-1.5 rounded-full bg-obsidian-800/60 overflow-hidden">
+            <div id="global-loading-fill"
+              class="h-full bg-gradient-to-r from-accent-600 via-accent-400 to-amber-300 transition-all duration-150 ease-out rounded-full opacity-0"
+              style="width: 0%;"></div>
           </div>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-obsidian-800/60 overflow-hidden">
-          <div id="global-loading-fill"
-            class="h-full bg-gradient-to-r from-accent-600 via-accent-400 to-amber-300 transition-all duration-150 ease-out rounded-full opacity-0"
-            style="width: 0%;"></div>
+
+        <!-- Right Half: Permanent Queue Status -->
+        <div id="global-queue-status-wrap" data-active="false"
+          class="min-w-0 md:border-l md:border-slate-800/80 md:pl-4 flex flex-col justify-center gap-1">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1rem]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="queue-status-dot"
+                class="inline-block w-1.5 h-1.5 rounded-full bg-slate-600 shrink-0 transition-colors"></span>
+              <span id="queue-status-label" class="text-slate-300 font-semibold shrink-0">Queue: 0 matches</span>
+              <span class="text-slate-600 shrink-0">•</span>
+              <span id="queue-active-progress" class="text-slate-500 truncate transition-colors">Idle • No active
+                review</span>
+            </div>
+            <span id="queue-active-pct" class="text-slate-600 font-bold shrink-0"></span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-obsidian-800/60 overflow-hidden">
+            <div id="queue-progress-fill"
+              class="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-sky-400 transition-all duration-150 ease-out rounded-full opacity-0"
+              style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 4: MAIN VIEW NAVIGATION TABS (PATHS, GAMES, GRAPHS) -->
+    <div class="bg-obsidian-900/90 border-t border-slate-800/75 py-1.5">
+      <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <button id="tab-btn-variations" type="button"
+            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-accent-600 text-white shadow cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Paths</span>
+          </button>
+
+          <button id="tab-btn-games" type="button"
+            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-800 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Games</span>
+            <span id="games-tab-count-badge"
+              class="px-1.5 py-0.2 rounded bg-obsidian-800 text-[10px] font-mono text-slate-300">0</span>
+          </button>
+
+          <button id="tab-btn-graphs" type="button"
+            class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-800 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+            </svg>
+            <span>Graphs</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1296,26 +1392,15 @@
       <!-- SEQUENTIAL ANALYSIS QUEUE BAR -->
       <div id="games-queue-bar"
         class="px-4 py-2 bg-obsidian-950/90 border-b border-slate-800/80 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="flex items-center gap-2 min-w-0">
           <button id="btn-toggle-queue-dropdown" type="button"
-            class="h-[26px] w-[184px] px-2.5 rounded-lg bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700/80 text-slate-200 font-mono text-[11px] leading-none font-semibold inline-flex items-center justify-between gap-1.5 shrink-0 transition cursor-pointer">
-            <span class="inline-flex items-center gap-1.5">
-              <span id="queue-status-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-              <span id="queue-status-label">Queue: 0 matches</span>
-            </span>
+            class="h-[26px] px-2.5 rounded-lg bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700/80 text-slate-200 font-mono text-[11px] leading-none font-semibold inline-flex items-center justify-between gap-2 shrink-0 transition cursor-pointer">
+            <span>Queued Matches (<span id="queue-dropdown-count">0</span>)</span>
             <svg id="queue-dropdown-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0"
               fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
-
-          <div class="flex-1 min-w-0 flex items-center overflow-hidden">
-            <div id="queue-active-progress-wrap"
-              class="opacity-0 invisible pointer-events-none select-none h-[26px] max-w-full inline-flex items-center bg-accent-500/15 border border-accent-500/40 px-2.5 rounded-lg shadow transition-opacity duration-150 overflow-hidden">
-              <span id="queue-active-progress"
-                class="block truncate font-mono text-[11px] font-bold text-accent-200">&nbsp;</span>
-            </div>
-          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -2826,6 +2911,8 @@
       const dbEl = document.getElementById('storage-db-label');
       const engineEl = document.getElementById('storage-engine-label');
       const engineWrap = document.getElementById('storage-engine-wrap');
+      const originRow = document.getElementById('storage-origin-row');
+      const originEl = document.getElementById('storage-origin-label');
       if (!wrap) return;
 
       const s = state.storageStats;
@@ -2839,7 +2926,18 @@
       if (dbEl) dbEl.textContent = formatBytes(dbBytes);
       if (engineEl) engineEl.textContent = formatBytes(engineBytes);
       if (engineWrap) {
-        engineWrap.className = engineBytes > 0 ? 'text-emerald-300' : 'text-slate-500';
+        engineWrap.className = engineBytes > 0 ? 'font-mono text-emerald-300' : 'font-mono text-slate-500';
+      }
+      if (originRow && originEl) {
+        if (s.originUsageBytes !== null && s.originUsageBytes > 0) {
+          const quotaSuffix = s.originQuotaBytes ? ` / ${formatBytes(s.originQuotaBytes)}` : '';
+          originEl.textContent = `${formatBytes(s.originUsageBytes)}${quotaSuffix}`;
+          originRow.classList.remove('hidden');
+          originRow.classList.add('flex');
+        } else {
+          originRow.classList.add('hidden');
+          originRow.classList.remove('flex');
+        }
       }
 
       const tooltipLines = [
@@ -4353,8 +4451,17 @@
       if (!state.db) return;
       const gamesRes = state.db.exec('SELECT COUNT(*) FROM games;');
       const posRes = state.db.exec('SELECT COUNT(DISTINCT norm_fen) FROM position_moves;');
+      const reviewsRes = state.db.exec('SELECT COUNT(*) FROM game_reviews;');
       const totalGames = gamesRes.length ? Number(gamesRes[0].values[0][0]) : 0;
       const totalPositions = posRes.length ? Number(posRes[0].values[0][0]) : 0;
+      const totalReviews = reviewsRes.length ? Number(reviewsRes[0].values[0][0]) : 0;
+
+      const statGamesEl = document.getElementById('storage-stat-games');
+      const statPosEl = document.getElementById('storage-stat-positions');
+      const statRevEl = document.getElementById('storage-stat-reviews');
+      if (statGamesEl) statGamesEl.textContent = totalGames.toLocaleString();
+      if (statPosEl) statPosEl.textContent = totalPositions.toLocaleString();
+      if (statRevEl) statRevEl.textContent = totalReviews.toLocaleString();
 
       const label = document.getElementById('db-stats-label');
       if (label) {
@@ -7293,18 +7400,51 @@
       return { whiteAccuracy, blackAccuracy, annotatedMoves, posAnalyses };
     }
 
-    function setQueueActiveProgress(text) {
-      const wrap = document.getElementById('queue-active-progress-wrap');
+    function setQueueActiveProgress(text, pct = null) {
+      const wrap = document.getElementById('global-queue-status-wrap');
       const badge = document.getElementById('queue-active-progress');
+      const pctEl = document.getElementById('queue-active-pct');
+      const fillEl = document.getElementById('queue-progress-fill');
       if (!wrap || !badge) return;
+
       if (text) {
+        wrap.dataset.active = 'true';
         badge.textContent = text;
-        wrap.title = text;
-        wrap.classList.remove('opacity-0', 'invisible', 'pointer-events-none', 'select-none');
+        badge.title = text;
+        badge.className = 'text-emerald-200 truncate transition-colors';
+        if (pctEl) pctEl.className = 'text-emerald-300 font-bold shrink-0';
+        if (fillEl) fillEl.classList.remove('opacity-0');
+        if (typeof pct === 'number' && Number.isFinite(pct)) {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          if (pctEl) pctEl.textContent = `${clamped}%`;
+          if (fillEl) {
+            fillEl.classList.remove('animate-pulse');
+            fillEl.style.width = `${clamped}%`;
+          }
+        } else {
+          if (pctEl) pctEl.textContent = '...';
+          if (fillEl) {
+            fillEl.classList.add('animate-pulse');
+            fillEl.style.width = '35%';
+          }
+        }
       } else {
-        badge.textContent = '\u00A0';
-        wrap.title = '';
-        wrap.classList.add('opacity-0', 'invisible', 'pointer-events-none', 'select-none');
+        wrap.dataset.active = 'false';
+        const hasPending = state.analysisQueue.length > 0 && !state.queueRunning;
+        badge.textContent = hasPending ? 'Paused • Queue ready' : 'Idle • No active review';
+        badge.title = '';
+        badge.className = hasPending
+          ? 'text-amber-300 truncate transition-colors'
+          : 'text-slate-500 truncate transition-colors';
+        if (pctEl) {
+          pctEl.className = 'text-slate-600 font-bold shrink-0';
+          pctEl.textContent = '';
+        }
+        if (fillEl) {
+          fillEl.classList.remove('animate-pulse');
+          fillEl.classList.add('opacity-0');
+          fillEl.style.width = '0%';
+        }
       }
     }
 
@@ -7394,7 +7534,7 @@
         const abortToken = { aborted: false };
         state.activeQueueAbortToken = abortToken;
 
-        setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user} (0%)...`);
+        setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}...`, 0);
         renderQueueControlsAndDropdown();
         syncGamesListQueueButtonsInPlace();
 
@@ -7406,7 +7546,7 @@
             multipv,
             (done, total) => {
               const pct = Math.round((done / Math.max(1, total)) * 100);
-              setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies (${pct}%) • D${depth}`);
+              setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies • D${depth}`, pct);
             },
             abortToken,
             { skipGamesListRender: true }
@@ -7456,6 +7596,7 @@
     function renderQueueControlsAndDropdown() {
       const dot = document.getElementById('queue-status-dot');
       const label = document.getElementById('queue-status-label');
+      const dropdownCount = document.getElementById('queue-dropdown-count');
       const startBtn = document.getElementById('btn-start-queue');
       const stopBtn = document.getElementById('btn-stop-queue');
       const dropdownPanel = document.getElementById('queue-dropdown-panel');
@@ -7464,12 +7605,16 @@
 
       const count = state.analysisQueue.length;
       if (label) label.textContent = `Queue: ${count} match${count === 1 ? '' : 'es'}`;
+      if (dropdownCount) dropdownCount.textContent = String(count);
       if (dot) {
         dot.className = state.queueRunning
-          ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+          ? 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0 transition-colors'
           : count > 0
-            ? 'w-2 h-2 rounded-full bg-amber-400'
-            : 'w-2 h-2 rounded-full bg-slate-500';
+            ? 'inline-block w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 transition-colors'
+            : 'inline-block w-1.5 h-1.5 rounded-full bg-slate-600 shrink-0 transition-colors';
+      }
+      if (!state.queueRunning) {
+        setQueueActiveProgress('');
       }
 
       if (startBtn && stopBtn) {
