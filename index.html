@@ -10125,6 +10125,292 @@
       }
     }
 
+    // =========================================================================
+    // USAGE METRICS COLLECTOR (DELAYED, BATCHED, NON-BLOCKING)
+    // =========================================================================
+    (function initUsageMetricsCollector() {
+      const ENDPOINT = '/api/metrics';
+      const COOKIE_NAME = 'chessanal_cid';
+      const STORAGE_KEY = 'chessanal_client_id';
+      const FLUSH_DELAY_MS = 5000;
+      const MAX_BATCH_SIZE = 15;
+      const MAX_SEND_CHUNK = 50;
+      const MAX_QUEUE_SIZE = 200;
+      const STORAGE_HOVER_DEBOUNCE_MS = 3000;
+      const VALID_CID_RE = /^[0-9a-f]{32}$/;
+
+      const EVENT_NAME_BY_ID = {
+        'tab-btn-variations': 'tab_paths',
+        'tab-btn-games': 'tab_games',
+        'tab-btn-graphs': 'tab_graphs',
+        'btn-sync-games': 'sync_games',
+        'btn-load-local': 'load_local',
+        'btn-export-db': 'db_backup',
+        'btn-import-db': 'db_import',
+        'btn-export-zip': 'export_zip',
+        'btn-clear-db': 'clear_db',
+        'confirm-clear-proceed': 'clear_db_confirm',
+        'confirm-clear-cancel': 'clear_db_cancel',
+        'btn-support-author': 'support_author',
+        'btn-engine-version-trigger': 'engine_selector',
+        'engine-opt-sf19-lite': 'engine_select_lite',
+        'engine-opt-sf19-full': 'engine_select_full',
+        'btn-download-sf19-full': 'download_sf19_full',
+        'btn-save-sf19-cache': 'engine_save_cache',
+        'btn-load-sf19-cache': 'engine_load_cache',
+        'btn-storage-info': 'storage_info_click',
+        'btn-undo-path': 'paths_undo',
+        'btn-flip-board': 'paths_flip',
+        'btn-reset-board': 'paths_reset',
+        'btn-clear-board': 'paths_clear',
+        'btn-custom-date-trigger': 'custom_date_open',
+        'btn-custom-date-done': 'custom_date_done',
+        'btn-queue-unreviewed': 'queue_unreviewed',
+        'btn-start-queue': 'queue_start',
+        'btn-stop-queue': 'queue_stop',
+        'btn-clear-queue': 'queue_clear',
+        'btn-toggle-queue-dropdown': 'queue_dropdown_toggle',
+        'btn-move-types-help': 'help_move_types',
+        'btn-graph-move-types-help': 'help_move_types',
+        'btn-back-to-games': 'review_back_to_games',
+        'btn-graph-full-range': 'graph_full_range',
+        'btn-graph-preset-eval-shift': 'graph_preset_eval_shift',
+        'btn-graph-preset-standard': 'graph_preset_standard',
+        'btn-graph-show-all-lines': 'graph_toggle_all'
+      };
+
+      const TRACKED_SELECT_IDS = {
+        'platform-select': 'select_platform',
+        'time-range-preset': 'select_time_range',
+        'games-sort-select': 'select_games_sort',
+        'games-result-filter': 'select_games_result',
+        'graph-metric-select': 'select_graph_metric',
+        'graph-grouping-select': 'select_graph_grouping',
+        'queue-multipv-select': 'select_queue_multipv'
+      };
+
+      function readCookie(name) {
+        try {
+          const prefix = name + '=';
+          const parts = String(document.cookie || '').split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i].trim();
+            if (p.startsWith(prefix)) return p.slice(prefix.length);
+          }
+        } catch (e) { }
+        return '';
+      }
+
+      function randomHex32() {
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            const buf = new Uint8Array(16);
+            window.crypto.getRandomValues(buf);
+            let out = '';
+            for (let i = 0; i < buf.length; i++) {
+              out += buf[i].toString(16).padStart(2, '0');
+            }
+            return out;
+          }
+        } catch (e) { }
+        let out = '';
+        for (let i = 0; i < 32; i++) {
+          out += Math.floor(Math.random() * 16).toString(16);
+        }
+        return out;
+      }
+
+      function resolveClientId() {
+        const cookieVal = readCookie(COOKIE_NAME).toLowerCase();
+        if (VALID_CID_RE.test(cookieVal)) {
+          try { localStorage.setItem(STORAGE_KEY, cookieVal); } catch (e) { }
+          return cookieVal;
+        }
+        try {
+          const saved = String(localStorage.getItem(STORAGE_KEY) || '').toLowerCase();
+          if (VALID_CID_RE.test(saved)) return saved;
+        } catch (e) { }
+        const generated = randomHex32();
+        try { localStorage.setItem(STORAGE_KEY, generated); } catch (e) { }
+        return generated;
+      }
+
+      function canSend() {
+        if (location.protocol !== 'https:' && location.protocol !== 'http:') return false;
+        if (location.hostname === 'chessanal.com') return true;
+        if (VALID_CID_RE.test(readCookie(COOKIE_NAME).toLowerCase())) return true;
+        if (window.__CHESSANAL_METRICS_ENABLED) return true;
+        return false;
+      }
+
+      const clientId = resolveClientId();
+      const pageSessionId = randomHex32().slice(0, 16);
+      const pageLoadPerf = (window.performance && typeof performance.now === 'function') ? performance.now() : 0;
+      let lastEventPerf = pageLoadPerf;
+      let lastStorageHoverPerf = -STORAGE_HOVER_DEBOUNCE_MS;
+      let flushTimer = null;
+      const queue = [];
+
+      function sanitizeToken(raw, maxLen) {
+        return String(raw || '')
+          .trim()
+          .replace(/[^a-zA-Z0-9_.:-]+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, maxLen || 64);
+      }
+
+      function shortLabel(el) {
+        if (!el) return '';
+        const text = (el.getAttribute && (el.getAttribute('aria-label') || el.textContent)) || '';
+        return String(text).replace(/\s+/g, ' ').trim().slice(0, 64);
+      }
+
+      function scheduleFlush() {
+        if (flushTimer !== null) return;
+        flushTimer = setTimeout(() => {
+          flushTimer = null;
+          flush(false);
+        }, FLUSH_DELAY_MS);
+      }
+
+      function flush(useBeacon) {
+        if (flushTimer !== null) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        if (queue.length === 0 || !canSend()) return;
+        const events = queue.splice(0, MAX_SEND_CHUNK);
+        const body = JSON.stringify({
+          client_id: clientId,
+          page_session_id: pageSessionId,
+          events
+        });
+
+        try {
+          if (useBeacon && navigator.sendBeacon) {
+            const blob = new Blob([body], { type: 'application/json' });
+            navigator.sendBeacon(ENDPOINT, blob);
+          } else if (typeof fetch === 'function') {
+            fetch(ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body,
+              keepalive: true,
+              credentials: 'same-origin'
+            }).catch(() => { });
+          }
+        } catch (e) { }
+
+        if (queue.length > 0) {
+          scheduleFlush();
+        }
+      }
+
+      function recordMetric(type, name, targetId, label, meta) {
+        const nowPerf = (window.performance && typeof performance.now === 'function') ? performance.now() : 0;
+        const sinceLoadMs = Math.max(0, Math.round(nowPerf - pageLoadPerf));
+        const sincePrevMs = Math.max(0, Math.round(nowPerf - lastEventPerf));
+        lastEventPerf = nowPerf;
+
+        const ev = {
+          type: sanitizeToken(type || 'click', 32) || 'click',
+          name: sanitizeToken(name || 'interaction', 64) || 'interaction',
+          target_id: sanitizeToken(targetId || '', 96),
+          label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 128),
+          tab: (typeof state !== 'undefined' && state && state.activeTab) ? String(state.activeTab).slice(0, 32) : 'variations',
+          ts_ms: Date.now(),
+          since_load_ms: sinceLoadMs,
+          since_prev_ms: sincePrevMs
+        };
+        if (meta && typeof meta === 'object') {
+          ev.meta = meta;
+        }
+
+        if (queue.length >= MAX_QUEUE_SIZE) {
+          queue.shift();
+        }
+        queue.push(ev);
+
+        if (queue.length >= MAX_BATCH_SIZE) {
+          flush(false);
+        } else {
+          scheduleFlush();
+        }
+      }
+
+      function deriveClickEvent(el) {
+        const id = el.id || '';
+        if (id && Object.prototype.hasOwnProperty.call(EVENT_NAME_BY_ID, id)) {
+          const meta = (id === 'btn-sync-games' || id === 'btn-load-local')
+            ? { platform: document.getElementById('platform-select')?.value || 'chess.com' }
+            : null;
+          return { name: EVENT_NAME_BY_ID[id], targetId: id, label: shortLabel(el), meta };
+        }
+        if (el.hasAttribute('data-queue-btn')) {
+          return {
+            name: 'queue_row_click',
+            targetId: 'data-queue-btn',
+            label: shortLabel(el),
+            meta: { queue_state: String(el.getAttribute('data-queue-state') || '') }
+          };
+        }
+        if (el.classList && el.classList.contains('games-open-btn')) {
+          return { name: 'open_game_review', targetId: 'games-open-btn', label: 'Open', meta: null };
+        }
+        if (el.hasAttribute('data-engine-uci')) {
+          return { name: 'engine_line_click', targetId: 'engine-line', label: String(el.getAttribute('data-engine-uci') || '').slice(0, 16), meta: null };
+        }
+        if (el.hasAttribute('data-rev-line-uci')) {
+          return { name: 'review_engine_line_click', targetId: 'review-engine-line', label: String(el.getAttribute('data-rev-line-uci') || '').slice(0, 16), meta: null };
+        }
+        if (el.hasAttribute('data-jump-ply')) {
+          return { name: 'review_ply_jump', targetId: 'review-ply', label: String(el.getAttribute('data-jump-ply') || '').slice(0, 16), meta: null };
+        }
+        if (el.tagName === 'SUMMARY') {
+          const parentId = el.parentElement ? el.parentElement.id : '';
+          return { name: 'about_toggle', targetId: parentId || 'summary', label: shortLabel(el), meta: null };
+        }
+        const fallbackName = id ? sanitizeToken(id, 64) : 'button_click';
+        return { name: fallbackName, targetId: id || el.tagName.toLowerCase(), label: shortLabel(el), meta: null };
+      }
+
+      document.addEventListener('click', (event) => {
+        const target = event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('button, a, summary, [role="button"], [data-engine-uci], [data-rev-line-uci], [data-jump-ply], [data-queue-btn], .games-open-btn')
+          : null;
+        if (!target) return;
+        const info = deriveClickEvent(target);
+        recordMetric('click', info.name, info.targetId, info.label, info.meta);
+      }, { capture: true, passive: true });
+
+      document.addEventListener('change', (event) => {
+        const target = event.target;
+        if (!target || !target.id || !Object.prototype.hasOwnProperty.call(TRACKED_SELECT_IDS, target.id)) return;
+        recordMetric('change', TRACKED_SELECT_IDS[target.id], target.id, String(target.value || '').slice(0, 64), null);
+      }, { capture: true, passive: true });
+
+      document.addEventListener('mouseenter', (event) => {
+        const target = event.target;
+        if (!target || target.id !== 'btn-storage-info') return;
+        const nowPerf = (window.performance && typeof performance.now === 'function') ? performance.now() : 0;
+        if (nowPerf - lastStorageHoverPerf < STORAGE_HOVER_DEBOUNCE_MS) return;
+        lastStorageHoverPerf = nowPerf;
+        recordMetric('hover', 'storage_info_hover', 'btn-storage-info', 'Storage Info', null);
+      }, { capture: true, passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flush(true);
+      });
+      window.addEventListener('pagehide', () => flush(true));
+
+      window.__chessanalMetrics = {
+        getClientId: () => clientId,
+        getQueueLength: () => queue.length,
+        flush: (useBeacon = false) => flush(Boolean(useBeacon)),
+        record: recordMetric
+      };
+    })();
+
     window.addEventListener('DOMContentLoaded', bootstrapApp);
   </script>
 </body>
