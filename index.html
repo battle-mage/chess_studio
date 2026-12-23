@@ -66,7 +66,7 @@
         "Interactive opening paths explorer with recorded move frequencies and win/draw/loss winrates",
         "In-browser Stockfish 19 Lite and Full position analysis and full-game review queue",
         "Evaluation advantage timeline and interactive what-if branch exploration",
-        "Performance trends and graphs over time across 13 move classifications, eval-shift groups, and accuracy percentage"
+        "Performance trends and graphs over time across 12 move classifications, eval-shift groups, and accuracy percentage"
       ]
     }
   </script>
@@ -1663,9 +1663,9 @@
                 Grouped Eval-Shift Only (4)
               </button>
               <button id="btn-graph-preset-standard" type="button"
-                title="Show only the 13 standard move classifications and Accuracy %"
+                title="Show only the 12 standard move classifications and Accuracy %"
                 class="px-2 py-0.5 rounded bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-slate-300 font-mono text-[10px] font-semibold transition cursor-pointer">
-                Standard Only (13)
+                Standard Only (12)
               </button>
               <span id="games-graph-axes-hint" class="text-[11px] font-mono text-slate-500 ml-1">Left Y: Avg moves/match
                 • Right Y: Accuracy % • X: Timeline</span>
@@ -1732,7 +1732,7 @@
               <div class="p-2.5 rounded-lg bg-obsidian-900/90 border border-slate-800/80">
                 <h2 class="text-xs font-bold text-white mb-1">Trends &amp; Performance Graphs</h2>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                  Track your chess progress over days, weeks, months, or individual matches across accuracy %, 13 move
+                  Track your chess progress over days, weeks, months, or individual matches across accuracy %, 12 move
                   classifications, and grouped evaluation-shift categories.
                 </p>
               </div>
@@ -2033,7 +2033,7 @@
     const OPFS_SF19_CACHE_FILENAME = 'stockfish-19-full-v1.sfcache';
     const SF19_PREFERRED_ENGINE_KEY = 'preferred_engine_version_v1';
 
-    // 13 Standard Move Classifications
+    // 12 Standard Move Classifications
     const MOVE_CLASSIFICATIONS = [
       {
         key: 'book',
@@ -2086,24 +2086,14 @@
         description: 'Clean technical play that consolidates a winning advantage without giving the opponent a lifeline.'
       },
       {
-        key: 'solid',
-        label: 'Solid Move',
-        shortBadge: 'Solid',
+        key: 'good',
+        label: 'Good Move',
+        shortBadge: 'Good',
         color: '#3b82f6',
         bgClass: 'bg-blue-500/15 border-blue-500/40 text-blue-300',
         iconSvg: `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>`,
-        thresholdText: '0.09 to 0.25 pawn loss',
-        description: 'A dependable, sound continuation that keeps your position healthy with negligible centipawn drop.'
-      },
-      {
-        key: 'stable',
-        label: 'Stable Move',
-        shortBadge: 'Stable',
-        color: '#6366f1',
-        bgClass: 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300',
-        iconSvg: `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg>`,
-        thresholdText: '0.26 to 0.45 pawn loss',
-        description: 'Playable move that maintains approximate equilibrium despite minor sub-optimality.'
+        thresholdText: '0.09 to 0.45 pawn loss',
+        description: 'A dependable, sound continuation that keeps your position healthy and maintains approximate equilibrium despite minor sub-optimality.'
       },
       {
         key: 'inaccuracy',
@@ -2142,8 +2132,8 @@
         color: '#ec4899',
         bgClass: 'bg-pink-500/15 border-pink-500/40 text-pink-300',
         iconSvg: `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-        thresholdText: 'Was ≥ +2.20, dropped to ≤ +0.75',
-        description: 'Overlooked a decisive winning continuation, allowing a clearly won game to slip back toward equality.'
+        thresholdText: 'Was ≥ +2.20, dropped to ≤ -0.50',
+        description: 'Overlooked a decisive winning continuation, allowing a clearly won game to slip into a worse position.'
       },
       {
         key: 'blunder',
@@ -2162,8 +2152,8 @@
         color: '#64748b',
         bgClass: 'bg-slate-500/15 border-slate-500/40 text-slate-300',
         iconSvg: `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728"/></svg>`,
-        thresholdText: 'Both before & after ≤ -5.00',
-        description: 'Move played in an already lost position (≤ -5.00 pawns before and after).'
+        thresholdText: 'Both before & after ≤ -5.00 (highest priority)',
+        description: 'Move played in an already lost position (≤ -5.00 pawns before and after). Takes priority over all other definitions, including Blunder.'
       }
     ];
 
@@ -7059,10 +7049,10 @@
       const winLoss = Math.max(0, beforeWinPct - afterWinPct);
       const moveAccuracy = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * winLoss) - 3.1669));
 
-      let classification = 'solid';
+      let classification = 'good';
       if (beforePlayerCp <= -500 && afterPlayerCp <= -500) {
         classification = 'desperate';
-      } else if (beforePlayerCp >= 220 && afterPlayerCp <= 75) {
+      } else if (beforePlayerCp >= 220 && afterPlayerCp <= -50) {
         classification = 'missed_win';
       } else if (cpLoss > 240) {
         classification = 'blunder';
@@ -7082,13 +7072,39 @@
         classification = 'top';
       } else if (!isCapture && cpLoss <= 18 && beforePlayerCp >= -60 && beforePlayerCp <= 120) {
         classification = 'prophylactic';
-      } else if (cpLoss <= 25) {
-        classification = 'solid';
       } else {
-        classification = 'stable';
+        classification = 'good';
       }
 
       return { classification, moveAccuracy };
+    }
+
+    function normalizeMoveClassificationKey(key) {
+      if (key === 'solid' || key === 'stable') return 'good';
+      return key || null;
+    }
+
+    function resolveMoveClassification(mv, idx, posAnalyses = null) {
+      if (!mv || !mv.classification) return null;
+      if (
+        mv.color &&
+        mv.evalBeforeWhiteCp !== undefined &&
+        mv.evalBeforeWhiteCp !== null &&
+        mv.evalAfterWhiteCp !== undefined &&
+        mv.evalAfterWhiteCp !== null
+      ) {
+        const sign = mv.color === 'w' ? 1 : -1;
+        const beforePlayerCp = Number(mv.evalBeforeWhiteCp) * sign;
+        const afterPlayerCp = Number(mv.evalAfterWhiteCp) * sign;
+        const bestUci = posAnalyses?.[idx]?.lines?.[0]?.uciMoves?.[0] || '';
+        const isBestMove = posAnalyses
+          ? Boolean(bestUci && mv.uci && mv.uci === bestUci)
+          : mv.classification === 'top';
+        const plyIndex = Number.isFinite(Number(mv.ply)) ? Number(mv.ply) - 1 : idx;
+        const isCapture = typeof mv.san === 'string' && mv.san.includes('x');
+        return classifyMoveFromEval(beforePlayerCp, afterPlayerCp, isBestMove, plyIndex, isCapture).classification;
+      }
+      return normalizeMoveClassificationKey(mv.classification);
     }
 
     function evaluatePositionWithWorkerSlot(workerSlot, fen, depth, multipv, abortToken) {
@@ -7587,9 +7603,10 @@
         try {
           const mvs = JSON.parse(g.moves_json) || [];
           const counts = {};
-          mvs.forEach(m => {
-            if (m.color === g.player_color && m.classification) {
-              counts[m.classification] = (counts[m.classification] || 0) + 1;
+          mvs.forEach((m, idx) => {
+            const cls = resolveMoveClassification(m, idx, null);
+            if (m.color === g.player_color && cls) {
+              counts[cls] = (counts[cls] || 0) + 1;
             }
           });
 
@@ -8087,7 +8104,8 @@
             moveTitle.textContent = 'Starting Position';
           } else {
             const mv = gr.moves[gr.currentPly - 1];
-            const mc = mv?.classification ? MC_MAP[mv.classification] : null;
+            const clsKey = resolveMoveClassification(mv, gr.currentPly - 1, gr.posAnalyses);
+            const mc = clsKey ? MC_MAP[clsKey] : null;
             const moveNum = Math.ceil(gr.currentPly / 2);
             const dots = mv?.color === 'w' ? '.' : '...';
             moveTitle.textContent = `Move ${moveNum}${dots} ${mv?.san || ''}${mc ? ` (${mc.label})` : ''}`;
@@ -8475,7 +8493,8 @@
         const ply = idx + 1;
         const isActive = gr.currentPly === ply && !hasBranch;
         const isBranchBase = hasBranch && gr.branchBasePly === ply;
-        const mc = mv.classification ? MC_MAP[mv.classification] : null;
+        const clsKey = resolveMoveClassification(mv, idx, gr.posAnalyses);
+        const mc = clsKey ? MC_MAP[clsKey] : null;
         const moveNum = Math.ceil(ply / 2);
         const prefix = mv.color === 'w' ? `${moveNum}.` : `${moveNum}...`;
 
@@ -8671,7 +8690,7 @@
     }
 
     // =========================================================================
-    // GAMES TIMELINE GRAPHS (13 MOVE TYPES + 4 EVAL-SHIFT GROUPS + ACCURACY %)
+    // GAMES TIMELINE GRAPHS (12 MOVE TYPES + 4 EVAL-SHIFT GROUPS + ACCURACY %)
     // =========================================================================
     function areAllGraphLinesEnabled() {
       return (
@@ -8761,7 +8780,7 @@
           </div>
         </div>
         <div class="flex flex-col gap-1 pt-1 border-t border-slate-800/80">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Standard Move Classifications (13)</span>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Standard Move Classifications (12)</span>
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5">
             ${standardItems}
           </div>
@@ -8861,8 +8880,9 @@
             if (mv.color !== pColor) continue;
             totalPlayerMoves++;
 
-            if (mv.classification && Object.prototype.hasOwnProperty.call(mcCounts, mv.classification)) {
-              mcCounts[mv.classification]++;
+            const clsKey = resolveMoveClassification(mv, i, posAnalyses);
+            if (clsKey && Object.prototype.hasOwnProperty.call(mcCounts, clsKey)) {
+              mcCounts[clsKey]++;
             }
 
             // Compute player-perspective evaluation on previous turn, before this move, and after this move (in centipawns)
@@ -9106,7 +9126,7 @@
       // Draw Curves
       let linesSvg = '';
 
-      // 1. Standard 13 classifications
+      // 1. Standard 12 classifications
       MOVE_CLASSIFICATIONS.forEach(mc => {
         if (!state.graphVisibleClasses.has(mc.key)) return;
         const coords = pointsData.map((pt, i) => `${xForIdx(i).toFixed(1)},${yForLeft(pt.mcAvgs[mc.key]).toFixed(1)}`);
