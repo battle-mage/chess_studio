@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  th <title>Chess Analytics Studio — Chess Play Patterns, Opening Paths, Game Analysis &amp; Trends</title>
+  <title>Chess Analytics Studio — Chess Play Patterns, Opening Paths, Game Analysis &amp; Trends</title>
   <meta name="description"
     content="Free browser-based chess analytics tool for Chess.com and Lichess players. Analyse play patterns, explore opening paths and winrates, run Stockfish 19 game reviews, and track accuracy and performance trends over time." />
   <meta name="keywords"
@@ -156,7 +156,36 @@
     }
 
     html {
+      font-size: 18px;
       scrollbar-gutter: stable;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    @media (max-width: 1279px) {
+      html {
+        font-size: 17px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      html {
+        font-size: 16px;
+      }
+    }
+
+    /* Scale arbitrary small pixel font utilities proportionally with root font-size */
+    .text-\[9px\] {
+      font-size: 0.5625rem !important;
+    }
+
+    .text-\[10px\] {
+      font-size: 0.625rem !important;
+    }
+
+    .text-\[11px\] {
+      font-size: 0.6875rem !important;
     }
 
     ::-webkit-scrollbar {
@@ -279,26 +308,26 @@
 
     /* Fixed-size Games list Queue & Open buttons — instant static CSS (zero reflow/FOUC) */
     .games-actions-col {
-      width: 184px;
-      min-width: 184px;
-      max-width: 184px;
+      width: 11.5rem;
+      min-width: 11.5rem;
+      max-width: 11.5rem;
     }
 
     .games-acc-col {
-      width: 164px;
-      min-width: 164px;
+      width: 10.25rem;
+      min-width: 10.25rem;
     }
 
     .queue-btn {
       box-sizing: border-box;
-      width: 104px;
-      height: 26px;
-      padding: 0 8px;
+      width: 6.5rem;
+      height: 1.625rem;
+      padding: 0 0.5rem;
       border-radius: 0.5rem;
       border-width: 1px;
       border-style: solid;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-size: 0.6875rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -355,14 +384,14 @@
 
     .games-open-btn {
       box-sizing: border-box;
-      width: 54px;
-      height: 26px;
-      padding: 0 8px;
+      width: 3.375rem;
+      height: 1.625rem;
+      padding: 0 0.5rem;
       border-radius: 0.5rem;
       background-color: #a86228;
       color: #ffffff;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 11px;
+      font-size: 0.6875rem;
       line-height: 1;
       font-weight: 700;
       display: inline-flex;
@@ -376,6 +405,44 @@
 
     .games-open-btn:hover {
       background-color: #c2793c;
+    }
+
+    @keyframes support-author-gradient {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .support-author-btn {
+      background: linear-gradient(
+        125deg,
+        #059669 0%,
+        #10b981 24%,
+        #6d28d9 52%,
+        #9333ea 76%,
+        #059669 100%
+      );
+      background-size: 300% 300%;
+      animation: support-author-gradient 14s ease-in-out infinite;
+      border: 1px solid rgba(196, 181, 253, 0.38);
+      box-shadow: 0 4px 16px -4px rgba(16, 185, 129, 0.28), 0 4px 16px -4px rgba(147, 51, 234, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .support-author-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.42), 0 6px 20px -4px rgba(147, 51, 234, 0.48);
+    }
+
+    .support-author-btn:active {
+      transform: translateY(0);
     }
 
     details#about-app-details summary {
@@ -537,7 +604,7 @@
   <!-- TOP CONTROL BAR -->
   <header class="bg-obsidian-900/95 border-b border-slate-800/90 backdrop-blur sticky top-0 z-30">
     <div
-      class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
+      class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <!-- Brand + Engine Version Selector -->
       <div class="flex items-center gap-3">
         <div
@@ -662,134 +729,9 @@
         </div>
       </div>
 
-      <!-- Platform, Username, Configurable Time Range & Load Local / Sync Games Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="platform-select" title="Select target chess platform"
-          class="bg-obsidian-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
-          <option value="chess.com" selected>Chess.com</option>
-          <option value="lichess">Lichess</option>
-        </select>
-
-        <div
-          class="flex items-center bg-obsidian-950 border border-slate-800 rounded-xl px-2.5 py-1.5 focus-within:border-accent-500/70 transition">
-          <span class="text-slate-500 text-xs font-mono mr-1.5">@</span>
-          <input id="chesscom-username" type="text" placeholder="Chess.com username" autocomplete="off"
-            spellcheck="false"
-            class="bg-transparent text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none w-32 sm:w-40 font-medium" />
-        </div>
-
-        <select id="time-range-preset" title="Filter &amp; sync games by date range"
-          class="bg-obsidian-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
-          <option value="7d">Last 7 days</option>
-          <option value="1">Last 1 month</option>
-          <option value="3">Last 3 months</option>
-          <option value="6">Last 6 months</option>
-          <option value="12" selected>Last 12 months</option>
-          <option value="24">Last 24 months</option>
-          <option value="all">All time</option>
-          <option value="custom">Custom range...</option>
-        </select>
-
-        <div id="custom-range-inputs" class="hidden relative items-center">
-          <button id="btn-custom-date-trigger" type="button" title="Pick custom start &amp; end dates"
-            class="inline-flex items-center gap-1.5 bg-obsidian-950 hover:bg-obsidian-850 border border-accent-500/45 rounded-xl px-2.5 py-1.5 text-xs font-mono text-accent-200 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5 text-accent-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span id="custom-date-trigger-label">Pick dates</span>
-            <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-
-          <!-- Simpler 2-Click Custom Date Range Popover -->
-          <div id="custom-date-popover"
-            class="hidden absolute left-0 top-full mt-1.5 w-[312px] rounded-xl bg-obsidian-900 border border-slate-700/95 shadow-2xl shadow-black/80 p-3 z-50 flex flex-col gap-2.5">
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" data-quick-range="7d"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">7d</button>
-              <button type="button" data-quick-range="30d"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">30d</button>
-              <button type="button" data-quick-range="90d"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">90d</button>
-              <button type="button" data-quick-range="this_month"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">This
-                mo</button>
-              <button type="button" data-quick-range="ytd"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">YTD</button>
-              <button type="button" data-quick-range="all_loaded"
-                class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">All
-                loaded</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5">
-              <label class="flex flex-col gap-0.5 text-[10px] font-mono text-slate-400">
-                <span>From</span>
-                <input id="range-from-date" type="date"
-                  class="bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white focus:outline-none focus:border-accent-500" />
-              </label>
-              <label class="flex flex-col gap-0.5 text-[10px] font-mono text-slate-400">
-                <span>To</span>
-                <input id="range-to-date" type="date"
-                  class="bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white focus:outline-none focus:border-accent-500" />
-              </label>
-            </div>
-
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/90">
-              <button id="btn-cal-prev-month" type="button"
-                class="w-7 h-7 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
-                title="Previous month">‹</button>
-              <div class="flex items-center gap-1">
-                <select id="cal-month-select"
-                  class="bg-obsidian-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-accent-500 cursor-pointer"></select>
-                <select id="cal-year-select"
-                  class="bg-obsidian-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[11px] font-mono font-semibold text-white focus:outline-none focus:border-accent-500 cursor-pointer"></select>
-              </div>
-              <button id="btn-cal-next-month" type="button"
-                class="w-7 h-7 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
-                title="Next month">›</button>
-            </div>
-
-            <div>
-              <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-mono text-slate-500 mb-1">
-                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
-              </div>
-              <div id="custom-cal-days" class="grid grid-cols-7 gap-0.5"></div>
-            </div>
-
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/90 text-[11px]">
-              <span id="custom-cal-hint" class="font-mono text-slate-400 truncate">Click start &amp; end date</span>
-              <button id="btn-custom-date-done" type="button"
-                class="px-2.5 py-1 rounded-lg bg-accent-600 hover:bg-accent-500 text-white font-semibold text-[11px] transition cursor-pointer shrink-0">Done</button>
-            </div>
-          </div>
-        </div>
-
-        <button id="btn-load-local" type="button"
-          title="Load locally cached games for this player without fetching online"
-          class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" stroke-width="2.2"
-            viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-          </svg>
-          <span>Load local</span>
-        </button>
-
-        <button id="btn-sync-games" type="button"
-          class="px-3.5 py-1.5 rounded-xl bg-accent-600 hover:bg-accent-500 active:bg-accent-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-black/40 transition flex items-center gap-1.5 cursor-pointer">
-          <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
-            viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span id="sync-btn-text">Sync games</span>
-        </button>
-
-        <div class="flex items-center gap-1 pl-1 border-l border-slate-800">
+      <!-- Top-Right Database Utilities + Support the Author -->
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <div class="flex items-center gap-1">
           <button id="btn-export-db" type="button" title="Download SQLite database backup (.sqlite)"
             class="px-2.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700/80 text-xs font-medium text-slate-300 transition flex items-center gap-1 cursor-pointer">
             <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2"
@@ -826,12 +768,29 @@
             Clear
           </button>
         </div>
+
+        <div class="pl-2 border-l border-slate-800">
+          <a id="btn-support-author" href="https://ko-fi.com/battle_mage" target="_blank" rel="noopener noreferrer"
+            title="Support the author on Ko-fi"
+            class="support-author-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-white font-semibold text-xs whitespace-nowrap cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 7.5A1.5 1.5 0 0 1 5.5 6h10.25A2.25 2.25 0 0 1 18 8.25v.25h.75A3.25 3.25 0 0 1 22 11.75v.5a3.25 3.25 0 0 1-3.25 3.25H18v.25A3.25 3.25 0 0 1 14.75 19H7.25A3.25 3.25 0 0 1 4 15.75V7.5Z"
+                fill="#f8fafc" stroke="#1e1b4b" stroke-width="1.3" stroke-linejoin="round" />
+              <path d="M18 10.25h.75a1.5 1.5 0 0 1 0 3H18v-3Z" fill="#a7f3d0" />
+              <path
+                d="M11 15.2s-3.1-1.95-3.1-3.95a1.85 1.85 0 0 1 3.1-1.35 1.85 1.85 0 0 1 3.1 1.35c0 2-3.1 3.95-3.1 3.95Z"
+                fill="#f43f5e" />
+            </svg>
+            <span>Support the author</span>
+          </a>
+        </div>
       </div>
     </div>
 
-    <!-- MAIN VIEW TABS (3 TOP-LEVEL TABS: PATHS, GAMES, GRAPHS) + SYNC STATUS BAR -->
+    <!-- MAIN VIEW TABS (3 TOP-LEVEL TABS: PATHS, GAMES, GRAPHS) + PLAYER SYNC CONTROLS -->
     <div class="bg-obsidian-950/90 border-t border-slate-800/70 py-1.5">
-      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1.5">
           <button id="tab-btn-variations" type="button"
             class="px-3 py-1 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 bg-accent-600 text-white shadow cursor-pointer">
@@ -861,36 +820,164 @@
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-slate-400">
-          <span class="inline-block w-2 h-2 rounded-full bg-accent-400 shrink-0"></span>
-          <span id="db-stats-label">SQLite ready: 0 games • 0 positions indexed</span>
-          <span class="hidden sm:inline text-slate-700 select-none">|</span>
-          <span id="app-storage-stats" title="Local browser storage used by cached database and cached engine"
-            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-obsidian-900 border border-slate-800/90 font-mono text-[11px] text-slate-300">
-            <span class="text-slate-400">Storage:</span>
-            <span id="storage-total-label" class="text-white font-semibold">0 B</span>
-            <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB:
-                <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span
-                id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0
-                  B</span></span><span class="text-slate-600">)</span></span>
-          </span>
-          <span id="sync-status-bar" class="hidden"></span>
+        <!-- Platform, Username, Configurable Time Range & Load Local / Sync Games Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="platform-select" title="Select target chess platform"
+            class="bg-obsidian-900 border border-slate-800 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="chess.com" selected>Chess.com</option>
+            <option value="lichess">Lichess</option>
+          </select>
+
+          <div
+            class="flex items-center bg-obsidian-900 border border-slate-800 rounded-xl px-2.5 py-1 focus-within:border-accent-500/70 transition">
+            <span class="text-slate-500 text-xs font-mono mr-1.5">@</span>
+            <input id="chesscom-username" type="text" placeholder="Chess.com username" autocomplete="off"
+              spellcheck="false"
+              class="bg-transparent text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none w-32 sm:w-40 font-medium" />
+          </div>
+
+          <select id="time-range-preset" title="Filter &amp; sync games by date range"
+            class="bg-obsidian-900 border border-slate-800 rounded-xl px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-accent-500 cursor-pointer">
+            <option value="7d">Last 7 days</option>
+            <option value="1">Last 1 month</option>
+            <option value="3">Last 3 months</option>
+            <option value="6">Last 6 months</option>
+            <option value="12" selected>Last 12 months</option>
+            <option value="24">Last 24 months</option>
+            <option value="all">All time</option>
+            <option value="custom">Custom range...</option>
+          </select>
+
+          <div id="custom-range-inputs" class="hidden relative items-center">
+            <button id="btn-custom-date-trigger" type="button" title="Pick custom start &amp; end dates"
+              class="inline-flex items-center gap-1.5 bg-obsidian-900 hover:bg-obsidian-850 border border-accent-500/45 rounded-xl px-2.5 py-1 text-xs font-mono text-accent-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-accent-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span id="custom-date-trigger-label">Pick dates</span>
+              <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Simpler 2-Click Custom Date Range Popover -->
+            <div id="custom-date-popover"
+              class="hidden absolute right-0 top-full mt-1.5 w-[312px] rounded-xl bg-obsidian-900 border border-slate-700/95 shadow-2xl shadow-black/80 p-3 z-50 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" data-quick-range="7d"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">7d</button>
+                <button type="button" data-quick-range="30d"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">30d</button>
+                <button type="button" data-quick-range="90d"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">90d</button>
+                <button type="button" data-quick-range="this_month"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">This
+                  mo</button>
+                <button type="button" data-quick-range="ytd"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">YTD</button>
+                <button type="button" data-quick-range="all_loaded"
+                  class="px-2 py-0.5 rounded-md bg-obsidian-950 hover:bg-accent-600/25 border border-slate-700/80 hover:border-accent-500/50 text-[11px] font-mono text-slate-300 hover:text-accent-200 transition cursor-pointer">All
+                  loaded</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex flex-col gap-0.5 text-[10px] font-mono text-slate-400">
+                  <span>From</span>
+                  <input id="range-from-date" type="date"
+                    class="bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white focus:outline-none focus:border-accent-500" />
+                </label>
+                <label class="flex flex-col gap-0.5 text-[10px] font-mono text-slate-400">
+                  <span>To</span>
+                  <input id="range-to-date" type="date"
+                    class="bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white focus:outline-none focus:border-accent-500" />
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/90">
+                <button id="btn-cal-prev-month" type="button"
+                  class="w-7 h-7 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+                  title="Previous month">‹</button>
+                <div class="flex items-center gap-1">
+                  <select id="cal-month-select"
+                    class="bg-obsidian-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-accent-500 cursor-pointer"></select>
+                  <select id="cal-year-select"
+                    class="bg-obsidian-950 border border-slate-800 rounded-lg px-1.5 py-1 text-[11px] font-mono font-semibold text-white focus:outline-none focus:border-accent-500 cursor-pointer"></select>
+                </div>
+                <button id="btn-cal-next-month" type="button"
+                  class="w-7 h-7 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+                  title="Next month">›</button>
+              </div>
+
+              <div>
+                <div class="grid grid-cols-7 gap-0.5 text-center text-[10px] font-mono text-slate-500 mb-1">
+                  <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                </div>
+                <div id="custom-cal-days" class="grid grid-cols-7 gap-0.5"></div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/90 text-[11px]">
+                <span id="custom-cal-hint" class="font-mono text-slate-400 truncate">Click start &amp; end date</span>
+                <button id="btn-custom-date-done" type="button"
+                  class="px-2.5 py-1 rounded-lg bg-accent-600 hover:bg-accent-500 text-white font-semibold text-[11px] transition cursor-pointer shrink-0">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-load-local" type="button"
+            title="Load locally cached games for this player without fetching online"
+            class="px-3 py-1 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" stroke-width="2.2"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+            </svg>
+            <span>Load local</span>
+          </button>
+
+          <button id="btn-sync-games" type="button"
+            class="px-3.5 py-1 rounded-xl bg-accent-600 hover:bg-accent-500 active:bg-accent-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-black/40 transition flex items-center gap-1.5 cursor-pointer">
+            <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="sync-btn-text">Sync games</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- GLOBAL ASYNC LOADING BAR (RESERVED FIXED-HEIGHT SLOT — ZERO UI JUMP) -->
+    <!-- GLOBAL ASYNC LOADING BAR + DB & STORAGE STATS (RESERVED FIXED-HEIGHT SLOT — ZERO UI JUMP) -->
     <div id="global-loading-bar-wrap" data-active="false"
-      class="bg-obsidian-950/90 border-t border-slate-800/75 h-9 flex items-center shrink-0">
-      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center gap-1">
-        <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none h-3.5">
+      class="bg-obsidian-950/95 border-t border-slate-800/75 min-h-[2.65rem] py-1.5 flex items-center shrink-0">
+      <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 flex flex-col justify-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] font-mono leading-none">
           <div class="flex items-center gap-2 min-w-0">
             <span id="global-loading-dot"
               class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
             <span id="global-loading-label" class="text-slate-500 truncate transition-colors">Idle • Sync &amp; indexing
               status</span>
+            <span id="global-loading-pct" class="text-slate-600 font-bold shrink-0"></span>
           </div>
-          <span id="global-loading-pct" class="text-slate-600 font-bold shrink-0"></span>
+
+          <div class="flex flex-wrap items-center gap-2 text-slate-400 font-sans text-xs">
+            <span class="inline-block w-2 h-2 rounded-full bg-accent-400 shrink-0"></span>
+            <span id="db-stats-label">SQLite ready: 0 games • 0 positions indexed</span>
+            <span class="hidden sm:inline text-slate-700 select-none">|</span>
+            <span id="app-storage-stats" title="Local browser storage used by cached database and cached engine"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-obsidian-900 border border-slate-800/90 font-mono text-[11px] text-slate-300">
+              <span class="text-slate-400">Storage:</span>
+              <span id="storage-total-label" class="text-white font-semibold">0 B</span>
+              <span class="inline-flex items-center"><span class="text-slate-600">(</span><span class="text-sky-300">DB:
+                  <span id="storage-db-label">0 B</span></span><span class="text-slate-600 mx-1">•</span><span
+                  id="storage-engine-wrap" class="text-slate-500">Engine: <span id="storage-engine-label">0
+                    B</span></span><span class="text-slate-600">)</span></span>
+            </span>
+            <span id="sync-status-bar" class="hidden"></span>
+          </div>
         </div>
         <div class="w-full h-1.5 rounded-full bg-obsidian-800/60 overflow-hidden">
           <div id="global-loading-fill"
@@ -903,7 +990,7 @@
 
   <!-- VIEW 1: PATHS & POSITION EXPLORER -->
   <main id="view-variations"
-    class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    class="flex-1 max-w-[90rem] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
     <!-- LEFT COLUMN: INTERACTIVE BOARD + PATH BREADCRUMBS + SETUP EDITOR -->
     <section class="lg:col-span-6 xl:col-span-6 flex flex-col gap-3">
@@ -948,7 +1035,7 @@
         </div>
 
         <!-- Responsive Evaluation Bar + Square Chessboard Container + Directional Arrows Overlay (Left-Aligned) -->
-        <div class="w-full max-w-[668px] flex items-stretch gap-2">
+        <div class="w-full max-w-[41.75rem] flex items-stretch gap-2">
           <!-- Vertical Engine Evaluation Bar -->
           <div id="explorer-eval-bar" title="Evaluation: 0.00"
             class="w-6 sm:w-7 rounded-lg overflow-hidden bg-slate-950 border border-slate-700/90 shadow-xl relative shrink-0 select-none">
@@ -1145,7 +1232,7 @@
   </main>
 
   <!-- VIEW 2: GAMES LIST & SEQUENTIAL REVIEW -->
-  <main id="view-games" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex-col gap-4">
+  <main id="view-games" class="hidden flex-1 max-w-[90rem] w-full mx-auto px-4 sm:px-6 py-4 flex-col gap-4">
 
     <!-- SUB-VIEW A: GAMES LIST -->
     <div id="games-list-subview"
@@ -1342,7 +1429,7 @@
           </div>
 
           <!-- Game Review Evaluation Bar + Interactive Chessboard (Left-Aligned) -->
-          <div class="w-full max-w-[668px] flex items-stretch gap-2">
+          <div class="w-full max-w-[41.75rem] flex items-stretch gap-2">
             <!-- Vertical Review Evaluation Bar -->
             <div id="review-eval-bar" title="Evaluation: 0.00"
               class="w-6 sm:w-7 rounded-lg overflow-hidden bg-slate-950 border border-slate-700/90 shadow-xl relative shrink-0 select-none">
@@ -1464,7 +1551,7 @@
   </main>
 
   <!-- VIEW 3: TOP-LEVEL GRAPHS & PERFORMANCE TRENDS -->
-  <main id="view-graphs" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex-col gap-4">
+  <main id="view-graphs" class="hidden flex-1 max-w-[90rem] w-full mx-auto px-4 sm:px-6 py-4 flex-col gap-4">
     <div class="bg-obsidian-900 border border-slate-800/90 rounded-xl shadow-xl overflow-hidden flex flex-col">
       <div
         class="px-4 py-3 bg-obsidian-850 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -1590,9 +1677,9 @@
     </div>
   </main>
 
-  <!-- SITE FOOTER: COLLAPSIBLE ABOUT / SEO OVERVIEW & SUPPORT THE AUTHOR -->
+  <!-- SITE FOOTER: COLLAPSIBLE ABOUT / SEO OVERVIEW -->
   <footer class="mt-auto border-t border-slate-800/80 bg-obsidian-900/75">
-    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+    <div class="max-w-[90rem] w-full mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
       <!-- Compact Collapsible Functionality Overview (SEO-friendly native <details>) -->
       <section aria-label="About Chess Analytics Studio">
         <details id="about-app-details"
@@ -1661,7 +1748,7 @@
         </details>
       </section>
 
-      <!-- Bottom Row: Brand Info + Support the Author Ko-Fi Button -->
+      <!-- Bottom Row: Brand Info -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <div class="flex items-center gap-2">
           <span class="font-semibold text-slate-300">Chess Analytics Studio</span>
@@ -1670,21 +1757,6 @@
           <span class="hidden sm:inline text-slate-600">•</span>
           <span class="hidden sm:inline text-slate-500">Local-first Chess.com &amp; Lichess analytics</span>
         </div>
-
-        <a id="btn-support-author" href="https://ko-fi.com/battle_mage" target="_blank" rel="noopener noreferrer"
-          title="Support the author on Ko-fi"
-          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-accent-600 to-amber-600 hover:from-accent-500 hover:to-amber-500 border border-amber-400/40 text-white font-semibold text-xs shadow-md shadow-black/40 transition cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M4 7.5A1.5 1.5 0 0 1 5.5 6h10.25A2.25 2.25 0 0 1 18 8.25v.25h.75A3.25 3.25 0 0 1 22 11.75v.5a3.25 3.25 0 0 1-3.25 3.25H18v.25A3.25 3.25 0 0 1 14.75 19H7.25A3.25 3.25 0 0 1 4 15.75V7.5Z"
-              fill="#fff7ed" stroke="#3a2517" stroke-width="1.3" stroke-linejoin="round" />
-            <path d="M18 10.25h.75a1.5 1.5 0 0 1 0 3H18v-3Z" fill="#a86228" />
-            <path
-              d="M11 15.2s-3.1-1.95-3.1-3.95a1.85 1.85 0 0 1 3.1-1.35 1.85 1.85 0 0 1 3.1 1.35c0 2-3.1 3.95-3.1 3.95Z"
-              fill="#ef4444" />
-          </svg>
-          <span>Support the author</span>
-        </a>
       </div>
     </div>
   </footer>
