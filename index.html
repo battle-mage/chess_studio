@@ -1627,32 +1627,37 @@
               class="flex-1 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 font-mono text-xs text-slate-200 cursor-pointer">&gt;|</button>
           </div>
 
-          <!-- Interactive Evaluation Advantage Timeline Graph -->
+          <!-- Combined Interactive Game Timeline (Time Spent Bars + Evaluation Advantage Curve) -->
           <div class="mt-3 pt-2.5 border-t border-slate-800/80">
-            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
-              <span>Evaluation Advantage Timeline (Click ply to jump)</span>
-              <span id="rev-saved-depth-badge" class="text-sky-300">Saved Depth: --</span>
-            </div>
-            <div class="w-full h-16 rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden">
-              <svg id="review-eval-graph-svg" viewBox="0 0 640 64" preserveAspectRatio="none"
-                class="block w-full h-full cursor-pointer"></svg>
-            </div>
-          </div>
-
-          <!-- Time Spent Gantt Chart -->
-          <div class="mt-3 pt-2.5 border-t border-slate-800/80">
-            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400 mb-0.5">
-              <span>Time Spent Gantt Chart (Click move to jump)</span>
-              <span id="rev-gantt-summary" class="text-amber-200/90">--</span>
-            </div>
-            <div id="rev-gantt-hover-info" class="text-[10px] font-mono text-slate-400 mb-1 min-h-[1rem] truncate"></div>
-            <div class="w-full rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden relative">
-              <svg id="review-time-gantt-svg" viewBox="0 0 640 96" preserveAspectRatio="none"
-                class="block w-full h-24"></svg>
-              <div id="rev-gantt-empty"
-                class="hidden px-3 py-6 text-center text-[11px] font-mono text-slate-500">
-                No clock timestamps ([%clk]) found in this game's PGN.
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400 mb-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span>Game Timeline (Click ply to jump)</span>
+                <div class="inline-flex items-center gap-1" role="group" aria-label="Toggle timeline layers">
+                  <button id="btn-toggle-timeline-eval" type="button" aria-pressed="true"
+                    title="Toggle Evaluation timeline"
+                    class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-[#d67d50]/20 border-[#d67d50]/60 text-[#f2ece2]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#d67d50] shrink-0" aria-hidden="true"></span>
+                    <span>Eval</span>
+                  </button>
+                  <button id="btn-toggle-timeline-time" type="button" aria-pressed="true"
+                    title="Toggle Time Spent bars"
+                    class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-slate-100/15 border-slate-300/60 text-slate-100">
+                    <span class="w-2 h-2 rounded-[2px] border border-slate-500/80 shrink-0"
+                      style="background: linear-gradient(to bottom, #ffffff 50%, #000000 50%);"
+                      aria-hidden="true"></span>
+                    <span>Time</span>
+                  </button>
+                </div>
               </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="rev-time-summary" class="text-amber-200/90"></span>
+                <span id="rev-saved-depth-badge" class="text-sky-300">Saved Depth: --</span>
+              </div>
+            </div>
+            <div id="rev-timeline-hover-info" class="text-[10px] font-mono text-slate-400 mb-1 min-h-[1rem] truncate"></div>
+            <div class="w-full h-24 rounded-lg bg-[#24201c] border border-slate-700/80 overflow-hidden">
+              <svg id="review-eval-graph-svg" viewBox="0 0 640 96" preserveAspectRatio="none"
+                class="block w-full h-full cursor-pointer"></svg>
             </div>
           </div>
         </div>
@@ -2509,8 +2514,9 @@
       reviewSubtitleLastUpdatedMs: 0,
       reviewSubtitleLastDepth: 0,
       reviewModalTargetGameId: null,
-      preMatchLocationPath: '/',
-      matchHistoryDepth: 0,
+      reviewTimelineShowEval: true,
+      reviewTimelineShowTime: true,
+      prevRouteWasGamesList: false,
 
       // Opened Game Review State
       gameReview: {
@@ -8518,7 +8524,7 @@
     }
 
     // =========================================================================
-    // PGN CLOCK PARSING, SPLIT PLAYER BARS, GANTT CHART & /matches/{id} ROUTING
+    // PGN CLOCK PARSING, SPLIT PLAYER BARS, COMBINED TIMELINE & /paths /games/{id} /graphs ROUTING
     // =========================================================================
     function parseTimeControlHeader(tcStr) {
       const raw = String(tcStr || '').trim();
@@ -8793,143 +8799,53 @@
       renderBar(bottomEl, 'bottom', bottomColor);
     }
 
-    function updateGanttReadoutForPly(ply) {
-      const infoEl = document.getElementById('rev-gantt-hover-info');
-      const gr = state.gameReview;
-      const ct = gr.clockTimeline;
-      if (!infoEl) return;
-      if (!ct || !ct.hasClocks || !ct.moveTimings.length) {
-        infoEl.textContent = '';
-        return;
+    function updateReviewTimelineToggleButtonsUI() {
+      const evalBtn = document.getElementById('btn-toggle-timeline-eval');
+      const timeBtn = document.getElementById('btn-toggle-timeline-time');
+      const hasClocks = Boolean(state.gameReview?.clockTimeline?.hasClocks);
+
+      if (evalBtn) {
+        const on = Boolean(state.reviewTimelineShowEval);
+        evalBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        evalBtn.className = on
+          ? 'px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-[#d67d50]/20 border-[#d67d50]/60 text-[#f2ece2]'
+          : 'px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-obsidian-950/70 border-slate-800 text-slate-500 opacity-70 hover:opacity-100';
       }
-      if (!ply || ply < 1 || ply > ct.moveTimings.length) {
-        infoEl.textContent = 'Starting position — click any Gantt bar to jump to that move';
-        return;
+      if (timeBtn) {
+        const on = Boolean(state.reviewTimelineShowTime);
+        timeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        timeBtn.title = hasClocks
+          ? 'Toggle Time Spent bars (White up / Black down)'
+          : 'Toggle Time Spent bars (no [%clk] timestamps in this game)';
+        timeBtn.className = on
+          ? 'px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-slate-100/15 border-slate-300/60 text-slate-100'
+          : 'px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 transition cursor-pointer bg-obsidian-950/70 border-slate-800 text-slate-500 opacity-70 hover:opacity-100';
       }
-      const mt = ct.moveTimings[ply - 1];
-      const mv = gr.moves[ply - 1];
-      const moveNum = Math.ceil(ply / 2);
-      const prefix = mt.color === 'w' ? `${moveNum}.` : `${moveNum}...`;
-      const san = mv?.san || '';
-      infoEl.textContent = `Move ${prefix} ${san} • Spent: ${formatDurationShort(mt.spentSec)} • Remaining: ${formatClockSeconds(mt.remainingSec)}`;
     }
 
-    function renderReviewTimeGanttChart() {
-      const svg = document.getElementById('review-time-gantt-svg');
-      const emptyEl = document.getElementById('rev-gantt-empty');
-      const summaryEl = document.getElementById('rev-gantt-summary');
+    function updateReviewTimelineReadoutForPly(ply) {
+      const infoEl = document.getElementById('rev-timeline-hover-info');
       const gr = state.gameReview;
-      const ct = gr.clockTimeline;
-      if (!svg || !emptyEl) return;
-
-      if (!ct || !ct.hasClocks || !ct.moveTimings.length) {
-        svg.classList.add('hidden');
-        svg.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        if (summaryEl) summaryEl.textContent = 'No clock data';
-        updateGanttReadoutForPly(0);
+      if (!infoEl || !gr.activeGame) return;
+      if (!ply || ply < 1 || ply > gr.moves.length) {
+        infoEl.textContent = 'Starting position • Click anywhere on timeline to jump';
         return;
       }
-
-      svg.classList.remove('hidden');
-      emptyEl.classList.add('hidden');
-
-      if (summaryEl) {
-        let sumText = `W: ${formatDurationShort(ct.whiteTotalSpentSec)} • B: ${formatDurationShort(ct.blackTotalSpentSec)}`;
-        if (ct.maxSpentMove && ct.maxSpentMove.spentSec > 0) {
-          const mNum = Math.ceil(ct.maxSpentMove.ply / 2);
-          const mDot = ct.maxSpentMove.color === 'w' ? '.' : '...';
-          const mSan = gr.moves[ct.maxSpentMove.ply - 1]?.san || '';
-          sumText += ` • Max: ${formatDurationShort(ct.maxSpentMove.spentSec)} (${mNum}${mDot}${mSan})`;
-        }
-        summaryEl.textContent = sumText;
+      const mv = gr.moves[ply - 1];
+      const moveNum = Math.ceil(ply / 2);
+      const color = mv?.color || (ply % 2 === 1 ? 'w' : 'b');
+      const prefix = color === 'w' ? `${moveNum}.` : `${moveNum}...`;
+      const parts = [`Move ${prefix} ${mv?.san || ''}`.trim()];
+      if (mv?.evalAfterLabel) {
+        parts.push(`Eval: ${mv.evalAfterLabel}`);
       }
-
-      const W = 640;
-      const leftPad = 56;
-      const rightPad = 8;
-      const plotW = W - leftPad - rightPad;
-      const useElapsedScale = ct.totalElapsedSec > 0;
-      const scaleTotal = useElapsedScale ? ct.totalElapsedSec : Math.max(1, ct.moveTimings.length);
-
-      const parts = [];
-      // Swimlane backgrounds & labels
-      parts.push(`<rect x="${leftPad}" y="8" width="${plotW}" height="28" rx="3" fill="#26221e" fill-opacity="0.7" />`);
-      parts.push(`<rect x="${leftPad}" y="46" width="${plotW}" height="28" rx="3" fill="#26221e" fill-opacity="0.7" />`);
-      parts.push(`<line x1="${leftPad}" y1="41" x2="${leftPad + plotW}" y2="41" stroke="#3a342e" stroke-width="1" stroke-dasharray="3 3" />`);
-      parts.push(`<text x="${leftPad - 8}" y="26" text-anchor="end" fill="#e4dbd0" font-size="10" font-family="IBM Plex Mono, monospace" font-weight="600">White</text>`);
-      parts.push(`<text x="${leftPad - 8}" y="64" text-anchor="end" fill="#d67d50" font-size="10" font-family="IBM Plex Mono, monospace" font-weight="600">Black</text>`);
-
-      // Vertical time gridlines & bottom ticks
-      const tickCount = 4;
-      for (let t = 0; t <= tickCount; t++) {
-        const frac = t / tickCount;
-        const tx = leftPad + frac * plotW;
-        const anchor = t === 0 ? 'start' : t === tickCount ? 'end' : 'middle';
-        const tickLabel = useElapsedScale ? formatDurationShort(ct.totalElapsedSec * frac) : `${Math.round(ct.moveTimings.length * frac)}`;
-        parts.push(`<line x1="${tx.toFixed(1)}" y1="8" x2="${tx.toFixed(1)}" y2="75" stroke="#3a342e" stroke-opacity="0.55" stroke-width="0.8" />`);
-        parts.push(`<text x="${tx.toFixed(1)}" y="89" text-anchor="${anchor}" fill="#7f7567" font-size="9" font-family="IBM Plex Mono, monospace">${escapeHtml(tickLabel)}</text>`);
+      const ct = gr.clockTimeline;
+      const mt = ct?.hasClocks ? ct.moveTimings?.[ply - 1] : null;
+      if (mt) {
+        parts.push(`Spent: ${formatDurationShort(mt.spentSec)}`);
+        parts.push(`Left: ${formatClockSeconds(mt.remainingSec)}`);
       }
-
-      let activeCursorX = null;
-
-      ct.moveTimings.forEach((mt, idx) => {
-        let x;
-        let rawW;
-        if (useElapsedScale) {
-          x = leftPad + (mt.startElapsedSec / scaleTotal) * plotW;
-          rawW = ((mt.spentSec || 0) / scaleTotal) * plotW;
-        } else {
-          const slotW = plotW / scaleTotal;
-          x = leftPad + idx * slotW;
-          rawW = slotW;
-        }
-        let w = Math.max(2.5, rawW);
-        if (x > leftPad + plotW - 2.5) x = leftPad + plotW - 2.5;
-        if (x + w > leftPad + plotW) w = Math.max(2.5, leftPad + plotW - x);
-        const y = mt.color === 'w' ? 10 : 48;
-        const h = 24;
-        const isActive = gr.branchFens.length === 0 && gr.currentPly === mt.ply;
-        const fill = isActive ? '#38bdf8' : (mt.color === 'w' ? '#e4dbd0' : '#d67d50');
-        const moveNum = Math.ceil(mt.ply / 2);
-        const prefix = mt.color === 'w' ? `${moveNum}.` : `${moveNum}...`;
-        const san = gr.moves[idx]?.san || '';
-        const titleText = `${prefix} ${san} — Spent: ${formatDurationShort(mt.spentSec)} • Left: ${formatClockSeconds(mt.remainingSec)}`;
-
-        if (isActive) {
-          activeCursorX = x + w / 2;
-        }
-
-        parts.push(
-          `<rect data-gantt-ply="${mt.ply}" data-gantt-color="${mt.color}" data-gantt-spent="${(mt.spentSec ?? 0).toFixed(2)}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${h}" rx="2" fill="${fill}" stroke="#151311" stroke-width="0.8" class="cursor-pointer"><title>${escapeHtml(titleText)}</title></rect>`
-        );
-      });
-
-      if (activeCursorX !== null) {
-        parts.push(
-          `<line x1="${activeCursorX.toFixed(2)}" y1="6" x2="${activeCursorX.toFixed(2)}" y2="76" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.9" pointer-events="none" />`
-        );
-      }
-
-      svg.innerHTML = parts.join('');
-      updateGanttReadoutForPly(gr.branchFens.length === 0 ? gr.currentPly : (gr.branchBasePly ?? 0));
-
-      svg.onclick = (ev) => {
-        const rectEl = ev.target.closest?.('[data-gantt-ply]');
-        if (!rectEl) return;
-        const ply = parseInt(rectEl.dataset.ganttPly, 10);
-        if (Number.isFinite(ply)) jumpToReviewPly(ply);
-      };
-      svg.onmousemove = (ev) => {
-        const rectEl = ev.target.closest?.('[data-gantt-ply]');
-        if (!rectEl) return;
-        const ply = parseInt(rectEl.dataset.ganttPly, 10);
-        if (Number.isFinite(ply)) updateGanttReadoutForPly(ply);
-      };
-      svg.onmouseleave = () => {
-        const g = state.gameReview;
-        updateGanttReadoutForPly(g.branchFens.length === 0 ? g.currentPly : (g.branchBasePly ?? 0));
-      };
+      infoEl.textContent = parts.join(' • ');
     }
 
     function canUseHistoryPathRouting() {
@@ -8954,14 +8870,52 @@
       }
     }
 
-    function getMatchIdFromLocationPathname(pathname = window.location.pathname) {
-      const m = String(pathname || '').match(/^\/matches\/([^/?#]+)\/?$/);
-      if (!m) return null;
-      try {
-        return decodeURIComponent(m[1]);
-      } catch (e) {
-        return m[1];
+    function normalizeRoutePathname(pathname = window.location.pathname) {
+      const cleaned = String(pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '');
+      return cleaned || '/';
+    }
+
+    function getRoutePathForTab(tab) {
+      if (tab === 'games') return '/games';
+      if (tab === 'graphs') return '/graphs';
+      return '/paths';
+    }
+
+    function parseAppRouteFromPathname(pathname = window.location.pathname) {
+      const p = normalizeRoutePathname(pathname);
+      let m = p.match(/^\/games\/([^/?#]+)$/i);
+      if (m) {
+        let matchId = m[1];
+        try { matchId = decodeURIComponent(m[1]); } catch (e) { }
+        return { tab: 'games', matchId, legacyMatchRoute: false };
       }
+      m = p.match(/^\/matches\/([^/?#]+)$/i);
+      if (m) {
+        let matchId = m[1];
+        try { matchId = decodeURIComponent(m[1]); } catch (e) { }
+        return { tab: 'games', matchId, legacyMatchRoute: true };
+      }
+      if (/^\/games$/i.test(p)) return { tab: 'games', matchId: null, legacyMatchRoute: false };
+      if (/^\/graphs$/i.test(p)) return { tab: 'graphs', matchId: null, legacyMatchRoute: false };
+      if (/^\/paths$/i.test(p)) return { tab: 'variations', matchId: null, legacyMatchRoute: false };
+      return { tab: 'variations', matchId: null, legacyMatchRoute: false };
+    }
+
+    function getMatchIdFromLocationPathname(pathname = window.location.pathname) {
+      return parseAppRouteFromPathname(pathname).matchId;
+    }
+
+    function syncAppRouteUrl(targetPath, stateObj, historyMode = 'push') {
+      if (!canUseHistoryPathRouting() || historyMode === 'none') return;
+      const curPath = normalizeRoutePathname(window.location.pathname);
+      const nextPath = normalizeRoutePathname(targetPath);
+      try {
+        if (historyMode === 'replace' || curPath === nextPath) {
+          window.history.replaceState(stateObj, '', nextPath);
+        } else {
+          window.history.pushState(stateObj, '', nextPath);
+        }
+      } catch (e) { }
     }
 
     function findGameUrlByMatchId(matchId) {
@@ -8996,40 +8950,37 @@
       if (!gameRow || !canUseHistoryPathRouting() || historyMode === 'none') return;
       const matchId = extractMatchIdFromGameUrl(gameRow.game_url);
       if (!matchId) return;
-      const targetPath = `/matches/${encodeURIComponent(matchId)}`;
-      if (!getMatchIdFromLocationPathname(window.location.pathname)) {
-        state.preMatchLocationPath = (window.location.pathname || '/') + (window.location.search || '') + (window.location.hash || '');
-      }
-      try {
-        if (historyMode === 'replace' || window.location.pathname === targetPath) {
-          window.history.replaceState({ view: 'match', gameUrl: gameRow.game_url, matchId }, '', targetPath);
-        } else {
-          window.history.pushState({ view: 'match', gameUrl: gameRow.game_url, matchId }, '', targetPath);
-          state.matchHistoryDepth++;
-        }
-      } catch (e) { }
+      const targetPath = `/games/${encodeURIComponent(matchId)}`;
+      const curRoute = parseAppRouteFromPathname(window.location.pathname);
+      state.prevRouteWasGamesList = (historyMode === 'push' && curRoute.tab === 'games' && !curRoute.matchId);
+      syncAppRouteUrl(targetPath, { view: 'match', gameUrl: gameRow.game_url, matchId }, historyMode);
     }
 
     function handleRoutePopState(ev) {
-      const matchId = getMatchIdFromLocationPathname(window.location.pathname);
-      if (!matchId) {
-        state.matchHistoryDepth = Math.max(0, state.matchHistoryDepth - 1);
-        if (state.gameReview.activeGame) {
-          closeGameReviewSubview({ updateHistory: false });
-        }
-        if (state.activeTab !== 'games') {
-          switchMainTab('games', { keepUrl: true });
+      const route = parseAppRouteFromPathname(window.location.pathname);
+      state.prevRouteWasGamesList = false;
+      if (route.matchId) {
+        const targetUrl = ev?.state?.gameUrl || findGameUrlByMatchId(route.matchId);
+        if (targetUrl) {
+          switchMainTab('games', { historyMode: 'none' });
+          openGameReviewByUrl(targetUrl, 0, { historyMode: route.legacyMatchRoute ? 'replace' : 'none' });
+        } else {
+          if (state.gameReview.activeGame) {
+            closeGameReviewSubview({ updateHistory: false });
+          }
+          switchMainTab('games', { historyMode: 'none' });
         }
         return;
       }
-      const targetUrl = ev?.state?.gameUrl || findGameUrlByMatchId(matchId);
-      if (targetUrl) {
-        if (state.activeTab !== 'games') {
-          switchMainTab('games', { keepUrl: true });
+      if (route.tab === 'games') {
+        if (state.gameReview.activeGame) {
+          closeGameReviewSubview({ updateHistory: false });
         }
-        openGameReviewByUrl(targetUrl, 0, { historyMode: 'none' });
-      } else if (state.gameReview.activeGame) {
-        closeGameReviewSubview({ updateHistory: false });
+        switchMainTab('games', { historyMode: 'none' });
+      } else if (route.tab === 'graphs') {
+        switchMainTab('graphs', { historyMode: 'none' });
+      } else {
+        switchMainTab('variations', { historyMode: 'none' });
       }
     }
 
@@ -9149,7 +9100,6 @@
       syncUrlForOpenMatch(gameRow, options.historyMode || 'push');
       renderReviewPlayerBars();
       renderReviewEvalGraph();
-      renderReviewTimeGanttChart();
       jumpToReviewPly(state.gameReview.currentPly);
     }
 
@@ -9164,13 +9114,12 @@
         startEngineAnalysisForCurrentBoard();
       }
       if (updateHistory && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
-        if (preferHistoryBack && state.matchHistoryDepth > 0) {
-          state.matchHistoryDepth = Math.max(0, state.matchHistoryDepth - 1);
+        if (preferHistoryBack && state.prevRouteWasGamesList) {
+          state.prevRouteWasGamesList = false;
           window.history.back();
         } else {
-          try {
-            window.history.replaceState({ view: 'games' }, '', state.preMatchLocationPath || '/');
-          } catch (e) { }
+          state.prevRouteWasGamesList = false;
+          syncAppRouteUrl('/games', { view: 'games' }, preferHistoryBack ? 'push' : 'replace');
         }
       }
     }
@@ -9280,7 +9229,6 @@
       renderReviewPlayerBars();
       renderReviewMovesList();
       renderReviewEvalGraph();
-      renderReviewTimeGanttChart();
 
       const activeFen = gr.fens[gr.currentPly];
       prepareAndStartReviewAnalysis(activeFen, false);
@@ -9725,42 +9673,103 @@
 
     function renderReviewEvalGraph() {
       const svg = document.getElementById('review-eval-graph-svg');
+      const summaryEl = document.getElementById('rev-time-summary');
       const gr = state.gameReview;
       if (!svg) return;
+
+      const ct = gr.clockTimeline;
+      const hasClocks = Boolean(ct && ct.hasClocks && ct.moveTimings.length);
+      if (summaryEl) {
+        if (hasClocks) {
+          let sumText = `W: ${formatDurationShort(ct.whiteTotalSpentSec)} • B: ${formatDurationShort(ct.blackTotalSpentSec)}`;
+          if (ct.maxSpentMove && ct.maxSpentMove.spentSec > 0) {
+            sumText += ` • Max: ${formatDurationShort(ct.maxSpentMove.spentSec)}`;
+          }
+          summaryEl.textContent = sumText;
+        } else {
+          summaryEl.textContent = 'No clock data';
+        }
+      }
+
+      updateReviewTimelineToggleButtonsUI();
 
       const evals = [0, ...gr.moves.map(m => Number(m.evalAfterWhiteCp) || 0)];
       if (evals.length <= 1) {
         svg.innerHTML = '';
+        updateReviewTimelineReadoutForPly(0);
         return;
       }
 
       const W = 640;
-      const H = 64;
+      const H = 96;
       const midY = H / 2;
       const count = evals.length;
       const slotW = W / count;
-      const toY = (cp) => {
-        const clamped = Math.max(-800, Math.min(800, cp));
-        return midY - (clamped / 800) * (midY - 5);
-      };
+      const showEval = Boolean(state.reviewTimelineShowEval);
+      const showTime = Boolean(state.reviewTimelineShowTime);
 
-      const ptsArr = evals.map((cp, i) => {
-        const x = (i + 0.5) * slotW;
-        return `${x.toFixed(1)},${toY(cp).toFixed(1)}`;
-      });
-      const firstY = toY(evals[0]).toFixed(1);
-      const lastY = toY(evals[count - 1]).toFixed(1);
-      const fullPts = `0,${firstY} ${ptsArr.join(' ')} ${W},${lastY}`;
-      const areaPts = `0,${midY} ${fullPts} ${W},${midY}`;
+      const layers = [];
 
+      // 1. Back Layer: Time Spent Vertical Bars (White UP from middle line, Black DOWN from middle line)
+      if (showTime && hasClocks) {
+        const maxSpent = Math.max(...ct.moveTimings.map(m => Number(m.spentSec) || 0), 0);
+        const maxBarH = midY - 6;
+        const barW = Math.max(2, slotW * 0.78);
+        const timeBars = [];
+
+        ct.moveTimings.forEach((mt, idx) => {
+          const spent = Number(mt.spentSec) || 0;
+          if (spent <= 0 || maxSpent <= 0) return;
+          const ply = idx + 1;
+          const barH = Math.max(2.5, (spent / maxSpent) * maxBarH);
+          const barX = (ply + 0.5) * slotW - barW / 2;
+          const isWhite = mt.color === 'w';
+          const barY = isWhite ? midY - barH : midY;
+          const fill = isWhite ? '#ffffff' : '#000000';
+          const fillOpacity = isWhite ? '0.34' : '0.62';
+          const stroke = isWhite ? '#ffffff' : '#a39786';
+          const strokeOpacity = isWhite ? '0.22' : '0.35';
+          const strokeWidth = isWhite ? '0.6' : '0.7';
+          const moveNum = Math.ceil(ply / 2);
+          const prefix = isWhite ? `${moveNum}.` : `${moveNum}...`;
+          const san = gr.moves[idx]?.san || '';
+          const titleText = `${prefix} ${san} — Spent: ${formatDurationShort(spent)} • Left: ${formatClockSeconds(mt.remainingSec)}`;
+          timeBars.push(
+            `<rect data-time-bar-ply="${ply}" data-time-bar-color="${mt.color}" data-time-bar-spent="${spent.toFixed(2)}" x="${barX.toFixed(2)}" y="${barY.toFixed(2)}" width="${barW.toFixed(2)}" height="${barH.toFixed(2)}" rx="1" fill="${fill}" fill-opacity="${fillOpacity}" stroke="${stroke}" stroke-opacity="${strokeOpacity}" stroke-width="${strokeWidth}" vector-effect="non-scaling-stroke"><title>${escapeHtml(titleText)}</title></rect>`
+          );
+        });
+
+        layers.push(`<g data-timeline-layer="time">${timeBars.join('')}</g>`);
+      }
+
+      // 2. Middle Reference Line
+      layers.push(`<line x1="0" y1="${midY}" x2="${W}" y2="${midY}" stroke="#5e564c" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />`);
+
+      // 3. Front Layer: Evaluation Advantage Timeline (kept as-is)
+      if (showEval) {
+        const toY = (cp) => {
+          const clamped = Math.max(-800, Math.min(800, cp));
+          return midY - (clamped / 800) * (midY - 6);
+        };
+        const ptsArr = evals.map((cp, i) => {
+          const x = (i + 0.5) * slotW;
+          return `${x.toFixed(1)},${toY(cp).toFixed(1)}`;
+        });
+        const firstY = toY(evals[0]).toFixed(1);
+        const lastY = toY(evals[count - 1]).toFixed(1);
+        const fullPts = `0,${firstY} ${ptsArr.join(' ')} ${W},${lastY}`;
+        const areaPts = `0,${midY} ${fullPts} ${W},${midY}`;
+        layers.push(
+          `<g data-timeline-layer="eval"><polygon data-eval-area="true" points="${areaPts}" fill="#d67d50" fill-opacity="0.22" /><polyline data-eval-line="true" points="${fullPts}" fill="none" stroke="#d67d50" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke" /></g>`
+        );
+      }
+
+      // 4. Top Layer: Current Ply Highlight Band (proportional rectangle)
       const curPly = Math.max(0, Math.min(count - 1, gr.currentPly));
       const rectW = Math.max(4, slotW);
       const centerX = (curPly + 0.5) * slotW;
       const rectX = Math.max(0, Math.min(W - rectW, centerX - rectW / 2));
-
-      svg.innerHTML = `
-        <line x1="0" y1="${midY}" x2="${W}" y2="${midY}" stroke="#4a3e37" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
-        <polygon points="${areaPts}" fill="#d67d50" fill-opacity="0.22" />
+      layers.push(`
         <rect
           data-eval-current-band="true"
           x="${rectX.toFixed(2)}"
@@ -9782,14 +9791,33 @@
           fill="#38bdf8"
           fill-opacity="0.95"
         />
-        <polyline points="${fullPts}" fill="none" stroke="#d67d50" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-      `;
+      `);
+
+      // 5. Optional empty/hidden hint
+      if (!showEval && !showTime) {
+        layers.push(`<text x="${W / 2}" y="${midY + 4}" text-anchor="middle" fill="#7f7567" font-size="11" font-family="IBM Plex Mono, monospace">Timelines hidden — toggle Eval or Time above</text>`);
+      } else if (!showEval && showTime && !hasClocks) {
+        layers.push(`<text x="${W / 2}" y="${midY + 4}" text-anchor="middle" fill="#7f7567" font-size="11" font-family="IBM Plex Mono, monospace">No clock timestamps ([%clk]) in this game's PGN</text>`);
+      }
+
+      svg.innerHTML = layers.join('');
+      updateReviewTimelineReadoutForPly(gr.branchFens.length === 0 ? gr.currentPly : (gr.branchBasePly ?? 0));
 
       svg.onclick = (ev) => {
         const rect = svg.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
         const targetPly = Math.min(count - 1, Math.floor(ratio * count));
         jumpToReviewPly(targetPly);
+      };
+      svg.onmousemove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+        const hoverPly = Math.min(count - 1, Math.floor(ratio * count));
+        updateReviewTimelineReadoutForPly(hoverPly);
+      };
+      svg.onmouseleave = () => {
+        const g = state.gameReview;
+        updateReviewTimelineReadoutForPly(g.branchFens.length === 0 ? g.currentPly : (g.branchBasePly ?? 0));
       };
     }
 
@@ -9830,16 +9858,19 @@
       if (btnGames) btnGames.className = inactiveBtnCls;
       if (btnGraphs) btnGraphs.className = inactiveBtnCls;
 
+      const historyMode = options.keepUrl ? 'none' : (options.historyMode || 'push');
+
       if (tab === 'games') {
         stopActiveVariationsSearch();
         viewGames?.classList.remove('hidden');
         viewGames?.classList.add('flex');
         if (btnGames) btnGames.className = activeBtnCls;
         if (state.gameReview.activeGame) {
-          if (!options.keepUrl) syncUrlForOpenMatch(state.gameReview.activeGame, 'replace');
+          syncUrlForOpenMatch(state.gameReview.activeGame, historyMode);
           const activePos = getActiveReviewPosition();
           if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
         } else {
+          syncAppRouteUrl('/games', { view: 'games' }, historyMode);
           stopActiveReviewSearch();
           renderGamesList();
         }
@@ -9849,18 +9880,14 @@
         viewGraphs?.classList.remove('hidden');
         viewGraphs?.classList.add('flex');
         if (btnGraphs) btnGraphs.className = activeBtnCls;
-        if (!options.keepUrl && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
-          try { window.history.replaceState({ view: 'graphs' }, '', state.preMatchLocationPath || '/'); } catch (e) { }
-        }
+        syncAppRouteUrl('/graphs', { view: 'graphs' }, historyMode);
         renderGamesClassificationsGraph(false);
       } else {
         stopActiveReviewSearch();
         state.activeTab = 'variations';
         viewVar?.classList.remove('hidden');
         if (btnVar) btnVar.className = activeBtnCls;
-        if (!options.keepUrl && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
-          try { window.history.replaceState({ view: 'variations' }, '', state.preMatchLocationPath || '/'); } catch (e) { }
-        }
+        syncAppRouteUrl('/paths', { view: 'variations' }, historyMode);
         renderRecordedMovesStatsForCurrentPosition();
         startEngineAnalysisForCurrentBoard();
       }
@@ -10839,7 +10866,13 @@
       });
 
       document.getElementById('tab-btn-variations')?.addEventListener('click', () => switchMainTab('variations'));
-      document.getElementById('tab-btn-games')?.addEventListener('click', () => switchMainTab('games'));
+      document.getElementById('tab-btn-games')?.addEventListener('click', () => {
+        if (state.activeTab === 'games' && state.gameReview.activeGame) {
+          closeGameReviewSubview({ updateHistory: true, preferHistoryBack: true });
+        } else {
+          switchMainTab('games');
+        }
+      });
       document.getElementById('tab-btn-graphs')?.addEventListener('click', () => switchMainTab('graphs'));
 
       document.getElementById('btn-undo-path')?.addEventListener('click', undoLastExplorerMove);
@@ -11034,6 +11067,17 @@
           }, 1500);
         }
       });
+      document.getElementById('btn-toggle-timeline-eval')?.addEventListener('click', () => {
+        state.reviewTimelineShowEval = !state.reviewTimelineShowEval;
+        updateReviewTimelineToggleButtonsUI();
+        renderReviewEvalGraph();
+      });
+      document.getElementById('btn-toggle-timeline-time')?.addEventListener('click', () => {
+        state.reviewTimelineShowTime = !state.reviewTimelineShowTime;
+        updateReviewTimelineToggleButtonsUI();
+        renderReviewEvalGraph();
+      });
+
       document.getElementById('btn-review-flip-board')?.addEventListener('click', () => {
         state.gameReview.flipped = !state.gameReview.flipped;
         renderReviewChessboard();
@@ -11206,22 +11250,24 @@
       syncCustomDatePickerUI();
       renderQueueControlsAndDropdown();
       applyGlobalDateRangeFilter(false);
-      startEngineAnalysisForCurrentBoard();
       refreshStorageStatsAsync();
 
-      const initialMatchId = getMatchIdFromLocationPathname(window.location.pathname);
-      if (initialMatchId) {
-        state.preMatchLocationPath = '/';
-        const targetUrl = findGameUrlByMatchId(initialMatchId);
+      const initialRoute = parseAppRouteFromPathname(window.location.pathname);
+      if (initialRoute.matchId) {
+        const targetUrl = findGameUrlByMatchId(initialRoute.matchId);
         if (targetUrl) {
-          switchMainTab('games', { keepUrl: true });
+          switchMainTab('games', { historyMode: 'none' });
           openGameReviewByUrl(targetUrl, 0, { historyMode: 'replace' });
         } else {
-          if (canUseHistoryPathRouting()) {
-            try { window.history.replaceState({ view: 'games' }, '', '/'); } catch (e) { }
-          }
+          switchMainTab('games', { historyMode: 'replace' });
           showToast('Match not found in local database yet — sync games first.', 'info');
         }
+      } else if (initialRoute.tab === 'games') {
+        switchMainTab('games', { historyMode: 'none' });
+      } else if (initialRoute.tab === 'graphs') {
+        switchMainTab('graphs', { historyMode: 'none' });
+      } else {
+        startEngineAnalysisForCurrentBoard();
       }
 
       if (state.db && state.pendingPositionRebuildMode) {
@@ -11286,6 +11332,8 @@
         'btn-graph-move-types-help': 'help_move_types',
         'btn-back-to-games': 'review_back_to_games',
         'btn-rev-copy-pgn': 'review_copy_pgn',
+        'btn-toggle-timeline-eval': 'review_toggle_eval_timeline',
+        'btn-toggle-timeline-time': 'review_toggle_time_timeline',
         'btn-graph-full-range': 'graph_full_range',
         'btn-graph-preset-eval-shift': 'graph_preset_eval_shift',
         'btn-graph-preset-standard': 'graph_preset_standard',
