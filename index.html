@@ -1848,12 +1848,50 @@
 
   <!-- DEDICATED STOCKFISH UCI ENGINE WEB WORKER -->
   <script id="engine-worker" type="javascript/worker">
+    const rawPostMessage = self.postMessage.bind(self);
+    let isBatchWorker = false;
+    let batchLines = {};
     let engineReady = false;
     let engineOnMessage = null;
     let earlyQueue = [];
     let workerBootStarted = false;
 
+    function emitWorkerLine(msg) {
+      if (!isBatchWorker) {
+        rawPostMessage(msg);
+        return;
+      }
+      const line = String(msg || '').trim();
+      if (!line) return;
+      if (line === 'uciok' || line === 'readyok' || line.startsWith('id name ')) {
+        rawPostMessage(line);
+        return;
+      }
+      if (line.startsWith('info ') && line.includes(' pv ') && line.includes(' score ')) {
+        const dMatch = /\bdepth\s+(\d+)\b/.exec(line);
+        const depth = dMatch ? parseInt(dMatch[1], 10) : 0;
+        const pvMatch = /\bmultipv\s+(\d+)\b/.exec(line);
+        const multipv = pvMatch ? parseInt(pvMatch[1], 10) : 1;
+        const isBound = line.includes(' upperbound') || line.includes(' lowerbound');
+        const prev = batchLines[multipv];
+        if (!prev || depth > prev.depth || (depth === prev.depth && (!isBound || prev.isBound))) {
+          batchLines[multipv] = { depth, line, isBound };
+        }
+        return;
+      }
+      if (line.startsWith('bestmove ')) {
+        const finalLines = Object.values(batchLines)
+          .sort((a, b) => a.depth - b.depth)
+          .map(x => x.line);
+        batchLines = {};
+        rawPostMessage({ type: 'batch_result', bestmove: line, lines: finalLines });
+      }
+    }
+
     function dispatchToEngine(cmd) {
+      if (isBatchWorker && (cmd === 'stop' || cmd === 'ucinewgame' || cmd.startsWith('position '))) {
+        batchLines = {};
+      }
       if (engineReady && typeof engineOnMessage === 'function') {
         engineOnMessage({ data: cmd });
       } else {
@@ -1874,6 +1912,10 @@
       if (e.data && typeof e.data === 'object' && e.data.type === 'init_engine') {
         if (!workerBootStarted) {
           workerBootStarted = true;
+          isBatchWorker = Boolean(e.data.batchMode);
+          if (isBatchWorker) {
+            self.postMessage = emitWorkerLine;
+          }
           bootEngineWorker(e.data);
         }
         return;
@@ -1979,11 +2021,11 @@
             if (!sf) return false;
             if (typeof sf.addMessageListener === 'function') {
               sf.addMessageListener(function(line) {
-                self.postMessage(typeof line === 'string' ? line : line.data);
+                emitWorkerLine(typeof line === 'string' ? line : line.data);
               });
             } else {
               sf.onmessage = function(ev) {
-                self.postMessage(typeof ev === 'string' ? ev : ev.data);
+                emitWorkerLine(typeof ev === 'string' ? ev : ev.data);
               };
             }
             engineOnMessage = function(ev) {
@@ -1996,7 +2038,7 @@
         if (typeof STOCKFISH === 'function') {
           const sf = STOCKFISH.length > 0 ? STOCKFISH(moduleConfig) : STOCKFISH();
           sf.onmessage = function(ev) {
-            self.postMessage(typeof ev === 'string' ? ev : ev.data);
+            emitWorkerLine(typeof ev === 'string' ? ev : ev.data);
           };
           engineOnMessage = function(ev) {
             sf.postMessage(ev.data);
@@ -2345,6 +2387,16 @@
       queueRunning: false,
       queueDropdownOpen: false,
       activeQueueAbortToken: null,
+      queueWorkerPool: [],
+      queueWorkerPoolVersion: null,
+      queueDbDirty: false,
+      queuePersistTimer: null,
+      isUserInteractingWithBoard: false,
+      boardInteractionClearTimer: null,
+      liveSubtitleLastUpdatedMs: 0,
+      liveSubtitleLastDepth: 0,
+      reviewSubtitleLastUpdatedMs: 0,
+      reviewSubtitleLastDepth: 0,
       reviewModalTargetGameId: null,
 
       // Opened Game Review State
@@ -5251,6 +5303,40 @@
       syncEditorControlsFromState(buildFenFromBoardState());
     }
 
+    function markBoardInteractionActive(isDragging = false) {
+      state.isUserInteractingWithBoard = true;
+      if (state.boardInteractionClearTimer) {
+        clearTimeout(state.boardInteractionClearTimer);
+        state.boardInteractionClearTimer = null;
+      }
+      if (!isDragging) {
+        state.boardInteractionClearTimer = setTimeout(() => {
+          state.isUserInteractingWithBoard = false;
+          state.boardInteractionClearTimer = null;
+        }, 300);
+      }
+    }
+
+    function markBoardInteractionEnded() {
+      if (state.boardInteractionClearTimer) {
+        clearTimeout(state.boardInteractionClearTimer);
+        state.boardInteractionClearTimer = null;
+      }
+      state.isUserInteractingWithBoard = false;
+    }
+
+    function yieldToMainThread(ms = 12) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function waitWhileBoardInteracting() {
+      await yieldToMainThread(12);
+      const deadline = Date.now() + 1200;
+      while (state.isUserInteractingWithBoard && Date.now() < deadline) {
+        await yieldToMainThread(40);
+      }
+    }
+
     function initExplorerBoardDelegatedEvents() {
       const boardEl = document.getElementById('chessboard');
       if (!boardEl) return;
@@ -5260,13 +5346,19 @@
       let droppedInsideBoard = false;
       let lastHoverSq = null;
 
+      boardEl.addEventListener('pointerdown', () => {
+        markBoardInteractionActive(false);
+      });
+
       boardEl.addEventListener('click', (ev) => {
+        markBoardInteractionActive(false);
         const sqEl = ev.target.closest('[data-sq]');
         if (!sqEl) return;
         handleSquareClick(sqEl.dataset.sq);
       });
 
       boardEl.addEventListener('dragstart', (ev) => {
+        markBoardInteractionActive(true);
         const pieceEl = ev.target.closest('[data-from-sq]');
         if (!pieceEl) return;
         activeDragSourceSq = pieceEl.dataset.fromSq;
@@ -5301,6 +5393,7 @@
 
       boardEl.addEventListener('drop', (ev) => {
         ev.preventDefault();
+        markBoardInteractionEnded();
         droppedInsideBoard = true;
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
@@ -5325,6 +5418,7 @@
       });
 
       boardEl.addEventListener('dragend', () => {
+        markBoardInteractionEnded();
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
           boardEl.querySelector(`[data-sq="${lastHoverSq}"]`)?.classList.remove('sq-drag-over');
@@ -6062,7 +6156,7 @@
     // =========================================================================
     // STOCKFISH 19 WEB WORKER & BUFFERED CANDIDATE LINES ENGINE
     // =========================================================================
-    function createEngineWorkerInstance(versionOverride = null) {
+    function createEngineWorkerInstance(versionOverride = null, options = {}) {
       const workerCode = document.getElementById('engine-worker')?.textContent || '';
       const blob = new Blob([workerCode], { type: 'application/javascript' });
       const blobUrl = URL.createObjectURL(blob);
@@ -6070,20 +6164,23 @@
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 
       const ver = versionOverride || state.engineVersion;
+      const batchMode = Boolean(options && options.batchMode);
       if (ver === 'sf19-full' && state.sf19FullBundle) {
         worker.postMessage({
           type: 'init_engine',
           version: 'sf19-full',
+          batchMode,
           wasmBuffer: state.sf19FullBundle.wasmBuffer.slice(0),
           jsCode: state.sf19FullBundle.jsCode
         });
       } else {
-        worker.postMessage({ type: 'init_engine', version: 'sf19-lite' });
+        worker.postMessage({ type: 'init_engine', version: 'sf19-lite', batchMode });
       }
       return worker;
     }
 
     function initStockfishWorker() {
+      disposeQueueWorkerPool();
       if (state.engineWorker) {
         try {
           state.engineWorker.terminate();
@@ -6591,21 +6688,23 @@
       const multiPV = Math.max(1, Number(state.liveSearchMultiPV) || Number(state.multiPV) || 4);
       if (parsed.multipv < 1 || parsed.multipv > multiPV || parsed.depth <= 0) return;
 
-      const formatted = formatEngineLineForFen(currentCleanFen, parsed);
+      // Store lightweight raw UCI parsed object; defer Chess.js formatting until a depth completes
       state.liveLines[parsed.multipv] = {
         depth: parsed.depth,
-        line: formatted
+        raw: parsed
       };
       if (!state.liveDepthBuckets[parsed.depth]) {
         state.liveDepthBuckets[parsed.depth] = {};
       }
-      state.liveDepthBuckets[parsed.depth][parsed.multipv] = formatted;
+      state.liveDepthBuckets[parsed.depth][parsed.multipv] = parsed;
 
+      let depthIncreased = false;
       if (parsed.depth > state.liveHighestSeenDepth) {
         state.liveHighestSeenDepth = parsed.depth;
       }
       if (parsed.depth > state.liveMaxDepth) {
         state.liveMaxDepth = parsed.depth;
+        depthIncreased = true;
       }
 
       // Render a new set ONLY when a full set for depth `d` completed AND engine moved to a higher depth
@@ -6632,7 +6731,8 @@
         const bucket = state.liveDepthBuckets[readyDepth];
         const fullSet = [];
         for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
-          fullSet.push(bucket[pvIdx]);
+          const entry = bucket[pvIdx];
+          fullSet.push(entry && entry.sanMoves ? entry : formatEngineLineForFen(currentCleanFen, entry));
         }
         state.liveLastRenderedDepth = readyDepth;
 
@@ -6676,11 +6776,36 @@
         }
       }
 
-      const subtitle = document.getElementById('engine-subtitle');
-      if (subtitle) {
-        const npsStr = formatted.nps ? ` • ${(formatted.nps / 1000).toFixed(0)}k n/s` : '';
-        subtitle.textContent = `Depth ${state.liveMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr}`;
+      const nowMs = Date.now();
+      if (depthIncreased || nowMs - state.liveSubtitleLastUpdatedMs >= 150) {
+        state.liveSubtitleLastUpdatedMs = nowMs;
+        state.liveSubtitleLastDepth = state.liveMaxDepth;
+        const subtitle = document.getElementById('engine-subtitle');
+        if (subtitle) {
+          const npsStr = parsed.nps ? ` • ${(parsed.nps / 1000).toFixed(0)}k n/s` : '';
+          subtitle.textContent = `Depth ${state.liveMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr}`;
+        }
       }
+    }
+
+    function formatStoredLiveLine(fen, entry) {
+      if (!entry) return null;
+      if (entry.sanMoves) return entry;
+      if (entry.raw) return formatEngineLineForFen(fen, entry.raw);
+      return formatEngineLineForFen(fen, entry);
+    }
+
+    function collectFormattedLinesMap(linesMap, expectedMultiPV, fen) {
+      const entries = Object.values(linesMap || {});
+      if (entries.length === 0) return null;
+      const formatted = entries.map(e => ({
+        depth: e.depth,
+        line: e.line && e.line.sanMoves ? e.line : (e.raw ? formatEngineLineForFen(fen, e.raw) : formatEngineLineForFen(fen, e.line || e))
+      }));
+      formatted.sort((a, b) => a.line.multipv - b.line.multipv);
+      const maxDepth = Math.max(...formatted.map(e => e.depth));
+      const lines = formatted.slice(0, expectedMultiPV).map(e => e.line);
+      return { depth: maxDepth, lines };
     }
 
     function finalizeVariationsSearchOnBestmove() {
@@ -6716,10 +6841,10 @@
       if (bestCompleteDepth > 0) {
         const bucket = state.liveDepthBuckets[bestCompleteDepth];
         for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
-          finalLines.push(bucket[pvIdx]);
+          finalLines.push(formatStoredLiveLine(currentCleanFen, bucket[pvIdx]));
         }
       } else {
-        const collected = collectCompletedMultiPVLines(state.liveLines, expected);
+        const collected = collectFormattedLinesMap(state.liveLines, expected, currentCleanFen);
         if (collected && collected.lines.length > 0) {
           finalDepth = collected.depth;
           finalLines = collected.lines;
@@ -6964,21 +7089,23 @@
       const multiPV = Math.max(1, Number(gr.bgSearchMultiPV) || Number(gr.multiPV) || 3);
       if (parsed.multipv < 1 || parsed.multipv > multiPV || parsed.depth <= 0) return;
 
-      const formatted = formatEngineLineForFen(cleanFen, parsed);
+      // Store lightweight raw UCI parsed object; defer Chess.js formatting until a depth completes
       gr.bgLines[parsed.multipv] = {
         depth: parsed.depth,
-        line: formatted
+        raw: parsed
       };
       if (!gr.bgDepthBuckets[parsed.depth]) {
         gr.bgDepthBuckets[parsed.depth] = {};
       }
-      gr.bgDepthBuckets[parsed.depth][parsed.multipv] = formatted;
+      gr.bgDepthBuckets[parsed.depth][parsed.multipv] = parsed;
 
+      let depthIncreased = false;
       if (parsed.depth > gr.bgHighestSeenDepth) {
         gr.bgHighestSeenDepth = parsed.depth;
       }
       if (parsed.depth > gr.bgMaxDepth) {
         gr.bgMaxDepth = parsed.depth;
+        depthIncreased = true;
       }
 
       // Render a new set ONLY when a full set for depth `d` completed AND engine moved to a higher depth
@@ -7005,7 +7132,8 @@
         const bucket = gr.bgDepthBuckets[readyDepth];
         const fullSet = [];
         for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
-          fullSet.push(bucket[pvIdx]);
+          const entry = bucket[pvIdx];
+          fullSet.push(entry && entry.sanMoves ? entry : formatEngineLineForFen(cleanFen, entry));
         }
         gr.bgLastRenderedDepth = readyDepth;
 
@@ -7036,7 +7164,7 @@
             }
           }
           renderReviewSuggestedLines(fullSet, readyDepth, false, false);
-          renderReviewChessboard();
+          renderReviewBoardArrowsOnly();
         }
 
         // Prune older depth buckets to keep memory flat during long infinite runs
@@ -7047,10 +7175,15 @@
         }
       }
 
-      const statusEl = document.getElementById('rev-engine-status');
-      if (statusEl) {
-        const npsStr = formatted.nps ? ` • ${(formatted.nps / 1000).toFixed(0)}k n/s` : '';
-        statusEl.textContent = `Depth ${gr.bgMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr} • ${state.engineName}`;
+      const nowMs = Date.now();
+      if (depthIncreased || nowMs - state.reviewSubtitleLastUpdatedMs >= 150) {
+        state.reviewSubtitleLastUpdatedMs = nowMs;
+        state.reviewSubtitleLastDepth = gr.bgMaxDepth;
+        const statusEl = document.getElementById('rev-engine-status');
+        if (statusEl) {
+          const npsStr = parsed.nps ? ` • ${(parsed.nps / 1000).toFixed(0)}k n/s` : '';
+          statusEl.textContent = `Depth ${gr.bgMaxDepth} (∞) • ${expected} line${expected === 1 ? '' : 's'}${npsStr} • ${state.engineName}`;
+        }
       }
     }
 
@@ -7090,10 +7223,10 @@
       if (bestCompleteDepth > 0) {
         const bucket = gr.bgDepthBuckets[bestCompleteDepth];
         for (let pvIdx = 1; pvIdx <= expected; pvIdx++) {
-          finalLines.push(bucket[pvIdx]);
+          finalLines.push(formatStoredLiveLine(cleanFen, bucket[pvIdx]));
         }
       } else {
-        const collected = collectCompletedMultiPVLines(gr.bgLines, expected);
+        const collected = collectFormattedLinesMap(gr.bgLines, expected, cleanFen);
         if (collected && collected.lines.length > 0) {
           finalDepth = collected.depth;
           finalLines = collected.lines;
@@ -7131,7 +7264,7 @@
         const top = finalLines[0];
         updateEvalBarUI('review', top.whiteCp, top.scoreLabel, gr.flipped);
         renderReviewSuggestedLines(finalLines, finalDepth, false, false);
-        renderReviewChessboard();
+        renderReviewBoardArrowsOnly();
 
         if (headlineEl) headlineEl.textContent = `Analysis Ready (${top.scoreLabel} at Depth ${finalDepth})`;
         if (statusEl) statusEl.textContent = `Completed Depth ${finalDepth} • ${finalLines.length} line${finalLines.length === 1 ? '' : 's'} • ${state.engineName}`;
@@ -7214,6 +7347,87 @@
       return normalizeMoveClassificationKey(mv.classification);
     }
 
+    function getBackgroundQueueWorkerCount() {
+      const cores = navigator.hardwareConcurrency || 4;
+      let count = cores <= 4 ? 1 : cores <= 8 ? 2 : Math.min(3, Math.floor(cores / 4));
+      if (state.engineVersion === 'sf19-full') {
+        count = Math.min(2, count);
+      }
+      return Math.max(1, count);
+    }
+
+    async function createReadyBatchWorker() {
+      const w = createEngineWorkerInstance(state.engineVersion, { batchMode: true });
+      await new Promise((res) => {
+        w.onmessage = (ev) => {
+          const msg = String(ev.data || '').trim();
+          if (msg === 'uciok') w.postMessage('isready');
+          else if (msg === 'readyok') res();
+        };
+        w.postMessage('uci');
+      });
+      return { worker: w };
+    }
+
+    async function acquireQueueWorkerPool(desiredCount) {
+      if (state.queueWorkerPoolVersion !== state.engineVersion) {
+        disposeQueueWorkerPool();
+      }
+      const target = Math.max(1, desiredCount);
+      while (state.queueWorkerPool.length > target) {
+        const slot = state.queueWorkerPool.pop();
+        try { slot.worker.terminate(); } catch (e) { }
+      }
+      while (state.queueWorkerPool.length < target) {
+        const slot = await createReadyBatchWorker();
+        state.queueWorkerPool.push(slot);
+      }
+      state.queueWorkerPoolVersion = state.engineVersion;
+      return state.queueWorkerPool;
+    }
+
+    function disposeQueueWorkerPool() {
+      if (Array.isArray(state.queueWorkerPool) && state.queueWorkerPool.length > 0) {
+        state.queueWorkerPool.forEach(slot => {
+          try { slot.worker.terminate(); } catch (e) { }
+        });
+      }
+      state.queueWorkerPool = [];
+      state.queueWorkerPoolVersion = null;
+    }
+
+    function scheduleQueuePersistToIndexedDB() {
+      if (state.queuePersistTimer) return;
+      state.queuePersistTimer = setTimeout(() => {
+        state.queuePersistTimer = null;
+        if (!state.queueDbDirty) return;
+        if (state.isUserInteractingWithBoard) {
+          scheduleQueuePersistToIndexedDB();
+          return;
+        }
+        const runPersist = () => {
+          if (!state.queueDbDirty) return;
+          state.queueDbDirty = false;
+          persistDatabaseToIndexedDBNow();
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(runPersist, { timeout: 3000 });
+        } else {
+          runPersist();
+        }
+      }, 12000);
+    }
+
+    async function flushQueuePersistNow() {
+      if (state.queuePersistTimer) {
+        clearTimeout(state.queuePersistTimer);
+        state.queuePersistTimer = null;
+      }
+      if (!state.queueDbDirty) return;
+      state.queueDbDirty = false;
+      await persistDatabaseToIndexedDBNow();
+    }
+
     function evaluatePositionWithWorkerSlot(workerSlot, fen, depth, multipv, abortToken) {
       const cleanFen = sanitizeFenForEngine(fen);
       const terminal = getTerminalPositionEvaluation(cleanFen, multipv);
@@ -7227,7 +7441,7 @@
           return;
         }
 
-        const linesMap = {};
+        const rawLinesMap = {};
         let maxD = 0;
         let settled = false;
 
@@ -7239,36 +7453,70 @@
         };
 
         const watchdog = setTimeout(() => {
-          const fallback = collectCompletedMultiPVLines(linesMap, multipv);
+          const fallback = collectFormattedLinesMap(rawLinesMap, multipv, cleanFen);
           try {
             workerSlot.worker.terminate();
           } catch (e) { }
-          workerSlot.worker = createEngineWorkerInstance(state.engineVersion);
+          workerSlot.worker = createEngineWorkerInstance(state.engineVersion, { batchMode: true });
+          workerSlot.needsReady = true;
           finish(fallback || { depth: 1, lines: [{ multipv: 1, depth: 1, whiteCp: 0, scoreLabel: '0.00', uciMoves: [], sanMoves: [] }] });
         }, Math.max(18000, depth * 1800));
 
-        workerSlot.worker.onmessage = (ev) => {
-          if (abortToken && abortToken.aborted) {
-            finish(null);
-            return;
-          }
-          const line = String(ev.data || '').trim();
-          if (line.startsWith('info ') && line.includes(' pv ') && line.includes(' score ')) {
-            const parsed = parseUciInfoLine(line);
-            if (parsed) {
-              const formatted = formatEngineLineForFen(cleanFen, parsed);
-              linesMap[parsed.multipv] = { depth: parsed.depth, line: formatted };
-              if (parsed.depth > maxD) maxD = parsed.depth;
+        const startSearch = () => {
+          workerSlot.worker.onmessage = (ev) => {
+            if (abortToken && abortToken.aborted) {
+              finish(null);
+              return;
             }
-          } else if (line.startsWith('bestmove ')) {
-            const collected = collectCompletedMultiPVLines(linesMap, multipv);
-            finish(collected || { depth: maxD || depth, lines: [] });
-          }
+            const data = ev.data;
+            if (data && typeof data === 'object' && data.type === 'batch_result') {
+              const rawList = Array.isArray(data.lines) ? data.lines : [];
+              for (const rawLine of rawList) {
+                const parsed = parseUciInfoLine(String(rawLine || '').trim());
+                if (parsed) {
+                  rawLinesMap[parsed.multipv] = { depth: parsed.depth, raw: parsed };
+                  if (parsed.depth > maxD) maxD = parsed.depth;
+                }
+              }
+              const collected = collectFormattedLinesMap(rawLinesMap, multipv, cleanFen);
+              finish(collected || { depth: maxD || depth, lines: [] });
+              return;
+            }
+            const line = String(data || '').trim();
+            if (line.startsWith('info ') && line.includes(' pv ') && line.includes(' score ')) {
+              const parsed = parseUciInfoLine(line);
+              if (parsed) {
+                rawLinesMap[parsed.multipv] = { depth: parsed.depth, raw: parsed };
+                if (parsed.depth > maxD) maxD = parsed.depth;
+              }
+            } else if (line.startsWith('bestmove ')) {
+              const collected = collectFormattedLinesMap(rawLinesMap, multipv, cleanFen);
+              finish(collected || { depth: maxD || depth, lines: [] });
+            }
+          };
+
+          workerSlot.worker.postMessage(`setoption name MultiPV value ${multipv}`);
+          workerSlot.worker.postMessage(`position fen ${cleanFen}`);
+          workerSlot.worker.postMessage(`go depth ${depth}`);
         };
 
-        workerSlot.worker.postMessage(`setoption name MultiPV value ${multipv}`);
-        workerSlot.worker.postMessage(`position fen ${cleanFen}`);
-        workerSlot.worker.postMessage(`go depth ${depth}`);
+        if (workerSlot.needsReady) {
+          workerSlot.worker.onmessage = (ev) => {
+            const msg = String(ev.data || '').trim();
+            if (msg === 'uciok') workerSlot.worker.postMessage('isready');
+            else if (msg === 'readyok') {
+              workerSlot.needsReady = false;
+              if (abortToken && abortToken.aborted) {
+                finish(null);
+                return;
+              }
+              startSearch();
+            }
+          };
+          workerSlot.worker.postMessage('uci');
+        } else {
+          startSearch();
+        }
       });
     }
 
@@ -7290,24 +7538,21 @@
       const posAnalyses = new Array(totalPositions);
       let completedCount = 0;
 
-      const workerCount = Math.min(6, Math.max(2, (navigator.hardwareConcurrency || 4) - 1), totalPositions);
-      const pool = [];
-      for (let i = 0; i < workerCount; i++) {
-        const w = createEngineWorkerInstance(state.engineVersion);
-        await new Promise((res) => {
-          w.onmessage = (ev) => {
-            const msg = String(ev.data || '').trim();
-            if (msg === 'uciok') w.postMessage('isready');
-            else if (msg === 'readyok') res();
-          };
-          w.postMessage('uci');
-        });
-        pool.push({ worker: w });
+      const usingSharedPool = Array.isArray(options.workerPool) && options.workerPool.length > 0;
+      let pool = options.workerPool;
+      if (!usingSharedPool) {
+        const workerCount = Math.min(getBackgroundQueueWorkerCount(), totalPositions);
+        pool = [];
+        for (let i = 0; i < workerCount; i++) {
+          pool.push(await createReadyBatchWorker());
+        }
       }
 
       let nextIdx = 0;
       async function runWorkerLoop(slot) {
         while (nextIdx < totalPositions) {
+          if (abortToken && abortToken.aborted) return;
+          await waitWhileBoardInteracting();
           if (abortToken && abortToken.aborted) return;
           const idx = nextIdx++;
           const evalRes = await evaluatePositionWithWorkerSlot(slot, fens[idx], depth, multipv, abortToken);
@@ -7321,11 +7566,13 @@
       }
 
       await Promise.all(pool.map(slot => runWorkerLoop(slot)));
-      pool.forEach(slot => {
-        try {
-          slot.worker.terminate();
-        } catch (e) { }
-      });
+      if (!usingSharedPool) {
+        pool.forEach(slot => {
+          try {
+            slot.worker.terminate();
+          } catch (e) { }
+        });
+      }
 
       if (abortToken && abortToken.aborted) return null;
 
@@ -7391,7 +7638,12 @@
         ]
       );
 
-      await persistDatabaseToIndexedDBNow();
+      if (options.deferPersist) {
+        state.queueDbDirty = true;
+        scheduleQueuePersistToIndexedDB();
+      } else {
+        await persistDatabaseToIndexedDBNow();
+      }
       if (!options.skipGamesListRender) {
         updateGameRowAfterReviewInPlace(gameRow.game_url);
       }
@@ -7521,55 +7773,62 @@
       if (state.queueRunning || state.analysisQueue.length === 0) return;
       state.queueRunning = true;
 
-      while (state.analysisQueue.length > 0 && state.queueRunning) {
-        const nextUrl = state.analysisQueue[0];
-        const gameRow = getGameRowByUrl(nextUrl);
-        if (!gameRow) {
-          state.analysisQueue.shift();
-          continue;
-        }
+      try {
+        const desiredWorkers = getBackgroundQueueWorkerCount();
+        const pool = await acquireQueueWorkerPool(desiredWorkers);
 
-        const depth = Math.max(1, parseInt(document.getElementById('queue-depth-select')?.value, 10) || 16);
-        const multipv = Math.max(1, Math.min(4, parseInt(document.getElementById('queue-multipv-select')?.value, 10) || 3));
-        const abortToken = { aborted: false };
-        state.activeQueueAbortToken = abortToken;
+        while (state.analysisQueue.length > 0 && state.queueRunning) {
+          const nextUrl = state.analysisQueue[0];
+          const gameRow = getGameRowByUrl(nextUrl);
+          if (!gameRow) {
+            state.analysisQueue.shift();
+            continue;
+          }
 
-        setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}...`, 0);
-        renderQueueControlsAndDropdown();
-        syncGamesListQueueButtonsInPlace();
+          const depth = Math.max(1, parseInt(document.getElementById('queue-depth-select')?.value, 10) || 16);
+          const multipv = Math.max(1, Math.min(4, parseInt(document.getElementById('queue-multipv-select')?.value, 10) || 3));
+          const abortToken = { aborted: false };
+          state.activeQueueAbortToken = abortToken;
 
-        let reviewResult = null;
-        try {
-          reviewResult = await runParallelFullGameReview(
-            gameRow,
-            depth,
-            multipv,
-            (done, total) => {
-              const pct = Math.round((done / Math.max(1, total)) * 100);
-              setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies • D${depth}`, pct);
-            },
-            abortToken,
-            { skipGamesListRender: true }
-          );
-        } catch (err) {
-          // Continue to next queued match
-        }
+          setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}...`, 0);
+          renderQueueControlsAndDropdown();
+          syncGamesListQueueButtonsInPlace();
 
-        if (state.analysisQueue[0] === nextUrl) {
-          state.analysisQueue.shift();
+          let reviewResult = null;
+          try {
+            reviewResult = await runParallelFullGameReview(
+              gameRow,
+              depth,
+              multipv,
+              (done, total) => {
+                const pct = Math.round((done / Math.max(1, total)) * 100);
+                setQueueActiveProgress(`Reviewing ${gameRow.white_user} vs ${gameRow.black_user}: ${done}/${total} plies • D${depth}`, pct);
+              },
+              abortToken,
+              { skipGamesListRender: true, deferPersist: true, workerPool: pool }
+            );
+          } catch (err) {
+            // Continue to next queued match
+          }
+
+          if (state.analysisQueue[0] === nextUrl) {
+            state.analysisQueue.shift();
+          }
+          state.activeQueueAbortToken = null;
+          if (reviewResult) {
+            updateGameRowAfterReviewInPlace(nextUrl);
+          }
+          renderQueueControlsAndDropdown();
+          syncGamesListQueueButtonsInPlace();
         }
-        state.activeQueueAbortToken = null;
-        if (reviewResult) {
-          updateGameRowAfterReviewInPlace(nextUrl);
-        }
+      } finally {
+        state.queueRunning = false;
+        disposeQueueWorkerPool();
+        await flushQueuePersistNow();
+        setQueueActiveProgress('');
         renderQueueControlsAndDropdown();
         syncGamesListQueueButtonsInPlace();
       }
-
-      state.queueRunning = false;
-      setQueueActiveProgress('');
-      renderQueueControlsAndDropdown();
-      syncGamesListQueueButtonsInPlace();
     }
 
     function stopAnalysisQueue() {
@@ -7577,6 +7836,8 @@
       if (state.activeQueueAbortToken) {
         state.activeQueueAbortToken.aborted = true;
       }
+      disposeQueueWorkerPool();
+      flushQueuePersistNow();
       setQueueActiveProgress('');
       renderQueueControlsAndDropdown();
       syncGamesListQueueButtonsInPlace();
@@ -7588,6 +7849,8 @@
         state.activeQueueAbortToken.aborted = true;
       }
       state.analysisQueue = [];
+      disposeQueueWorkerPool();
+      flushQueuePersistNow();
       setQueueActiveProgress('');
       renderQueueControlsAndDropdown();
       syncGamesListQueueButtonsInPlace();
@@ -8278,6 +8541,23 @@
       prepareAndStartReviewAnalysis(activeFen, false);
     }
 
+    function renderReviewBoardArrowsOnly() {
+      const gr = state.gameReview;
+      if (!gr.activeGame) return;
+      const arrows = [];
+      if (gr.branchFens.length === 0 && gr.currentPly > 0) {
+        const playedUci = gr.moves[gr.currentPly - 1]?.uci;
+        const bestPrevUci = gr.posAnalyses[gr.currentPly - 1]?.lines?.[0]?.uciMoves?.[0];
+        if (playedUci) arrows.push({ uci: playedUci, color: '#38bdf8', width: 10, opacity: 0.78 });
+        if (bestPrevUci && bestPrevUci !== playedUci) {
+          arrows.push({ uci: bestPrevUci, color: '#10b981', width: 12, opacity: 0.9 });
+        }
+      } else if (gr.displayedLines?.[0]?.uciMoves?.[0]) {
+        arrows.push({ uci: gr.displayedLines[0].uciMoves[0], color: '#10b981', width: 12, opacity: 0.9 });
+      }
+      drawBoardArrows('review-arrows-svg', arrows, gr.flipped);
+    }
+
     function renderReviewChessboard() {
       const boardEl = document.getElementById('review-chessboard');
       const gr = state.gameReview;
@@ -8347,18 +8627,7 @@
 
       boardEl.innerHTML = html;
 
-      const arrows = [];
-      if (gr.branchFens.length === 0 && gr.currentPly > 0) {
-        const playedUci = gr.moves[gr.currentPly - 1]?.uci;
-        const bestPrevUci = gr.posAnalyses[gr.currentPly - 1]?.lines?.[0]?.uciMoves?.[0];
-        if (playedUci) arrows.push({ uci: playedUci, color: '#38bdf8', width: 10, opacity: 0.78 });
-        if (bestPrevUci && bestPrevUci !== playedUci) {
-          arrows.push({ uci: bestPrevUci, color: '#10b981', width: 12, opacity: 0.9 });
-        }
-      } else if (gr.displayedLines?.[0]?.uciMoves?.[0]) {
-        arrows.push({ uci: gr.displayedLines[0].uciMoves[0], color: '#10b981', width: 12, opacity: 0.9 });
-      }
-      drawBoardArrows('review-arrows-svg', arrows, gr.flipped);
+      renderReviewBoardArrowsOnly();
     }
 
     function initReviewBoardDelegatedEvents() {
@@ -8368,13 +8637,19 @@
       let dragFromSq = null;
       let lastHoverSq = null;
 
+      boardEl.addEventListener('pointerdown', () => {
+        markBoardInteractionActive(false);
+      });
+
       boardEl.addEventListener('click', (ev) => {
+        markBoardInteractionActive(false);
         const sqEl = ev.target.closest('[data-rev-sq]');
         if (!sqEl) return;
         handleReviewSquareClick(sqEl.dataset.revSq);
       });
 
       boardEl.addEventListener('dragstart', (ev) => {
+        markBoardInteractionActive(true);
         const pieceEl = ev.target.closest('[data-rev-from-sq]');
         if (!pieceEl) return;
         dragFromSq = pieceEl.dataset.revFromSq;
@@ -8396,6 +8671,7 @@
 
       boardEl.addEventListener('drop', (ev) => {
         ev.preventDefault();
+        markBoardInteractionEnded();
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
           boardEl.querySelector(`[data-rev-sq="${lastHoverSq}"]`)?.classList.remove('sq-drag-over');
@@ -8410,6 +8686,7 @@
       });
 
       boardEl.addEventListener('dragend', () => {
+        markBoardInteractionEnded();
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
           boardEl.querySelector(`[data-rev-sq="${lastHoverSq}"]`)?.classList.remove('sq-drag-over');
@@ -10399,7 +10676,10 @@
       }, { capture: true, passive: true });
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') flush(true);
+        if (document.visibilityState === 'hidden') {
+          flush(true);
+          if (typeof flushQueuePersistNow === 'function') flushQueuePersistNow();
+        }
       });
       window.addEventListener('pagehide', () => flush(true));
 
