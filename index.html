@@ -514,6 +514,38 @@
     </div>
   </div>
 
+  <!-- INLINE QUEUE STOP & CLEAR CONFIRMATION MODAL -->
+  <div id="confirm-clear-queue-modal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-obsidian-900 border border-slate-700/90 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-obsidian-850 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Stop &amp; Clear Analysis Queue?</h3>
+        <button id="confirm-clear-queue-close" type="button"
+          class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-4">
+        <p id="confirm-clear-queue-message" class="text-xs text-slate-300 leading-relaxed">
+          This will stop any active background analysis and remove all queued matches. Already completed reviews remain
+          saved.
+        </p>
+        <div class="flex items-center justify-end gap-2">
+          <button id="confirm-clear-queue-cancel" type="button"
+            class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-xs font-semibold text-slate-300 transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="confirm-clear-queue-proceed" type="button"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white shadow-lg shadow-rose-950/60 transition cursor-pointer">
+            Yes, Stop &amp; Clear Queue
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- GAME REVIEW DEPTH / MULTIPV MODAL -->
   <div id="review-depth-modal"
     class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1010,7 +1042,7 @@
         <!-- Left Half: Sync Status (Reserved Fixed-Height Slot — Zero UI Jump) -->
         <div id="global-loading-bar-wrap" data-active="false"
           class="min-w-0 flex flex-col justify-center gap-1">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1rem]">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1.25rem]">
             <div class="flex items-center gap-2 min-w-0">
               <span id="global-loading-dot"
                 class="inline-block w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0 transition-colors"></span>
@@ -1029,16 +1061,33 @@
         <!-- Right Half: Permanent Queue Status -->
         <div id="global-queue-status-wrap" data-active="false"
           class="min-w-0 md:border-l md:border-slate-800/80 md:pl-4 flex flex-col justify-center gap-1">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1rem]">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono leading-none min-h-[1.25rem]">
             <div class="flex items-center gap-2 min-w-0">
-              <span id="queue-status-dot"
-                class="inline-block w-1.5 h-1.5 rounded-full bg-slate-600 shrink-0 transition-colors"></span>
+              <button id="btn-header-queue-toggle" type="button" data-queue-toggle-state="empty" disabled
+                title="Queue is empty — add matches in the Games tab"
+                aria-label="Start analysis queue (empty)"
+                class="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-obsidian-900 border-slate-700/80 text-slate-600 cursor-not-allowed opacity-60">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6,4 20,12 6,20"></polygon>
+                </svg>
+              </button>
               <span id="queue-status-label" class="text-slate-300 font-semibold shrink-0">Queue: 0 matches</span>
               <span class="text-slate-600 shrink-0">•</span>
               <span id="queue-active-progress" class="text-slate-500 truncate transition-colors">Idle • No active
                 review</span>
             </div>
-            <span id="queue-active-pct" class="text-slate-600 font-bold shrink-0"></span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="queue-active-pct" class="text-slate-600 font-bold shrink-0"></span>
+              <button id="btn-header-queue-clear" type="button" disabled
+                title="Queue is empty"
+                aria-label="Stop and clear analysis queue"
+                class="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-obsidian-900 border-slate-800 text-slate-600 cursor-not-allowed opacity-50">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="w-full h-1.5 rounded-full bg-obsidian-800/60 overflow-hidden">
             <div id="queue-progress-fill"
@@ -1489,8 +1538,8 @@
             </div>
           </div>
 
-          <div id="review-players-header"
-            class="mb-2.5 px-2.5 py-1.5 rounded-lg bg-obsidian-950/90 border border-slate-800 text-xs flex items-center justify-between gap-2">
+          <div id="review-match-meta"
+            class="mb-2 px-2.5 py-1 rounded-lg bg-obsidian-950/70 border border-slate-800/80 text-[11px] font-mono text-slate-400 flex items-center justify-between gap-2">
           </div>
 
           <!-- What-If Variation Branch Banner -->
@@ -1513,28 +1562,47 @@
             </div>
           </div>
 
-          <!-- Game Review Evaluation Bar + Interactive Chessboard (Left-Aligned) -->
-          <div class="w-full max-w-[41.75rem] flex items-stretch gap-2">
-            <!-- Vertical Review Evaluation Bar -->
-            <div id="review-eval-bar" title="Evaluation: 0.00"
-              class="w-6 sm:w-7 rounded-lg overflow-hidden bg-slate-950 border border-slate-700/90 shadow-xl relative shrink-0 select-none">
-              <div id="review-eval-fill"
-                class="absolute left-0 right-0 bottom-0 bg-slate-100 transition-all duration-300 ease-out"
-                style="height: 50%;"></div>
-              <div
-                class="absolute left-0 right-0 top-1/2 -translate-y-px h-[2px] bg-accent-500/80 z-10 pointer-events-none">
+          <!-- Game Review Split Opponents + Evaluation Bar + Interactive Chessboard -->
+          <div class="w-full max-w-[41.75rem] flex flex-col gap-1.5">
+            <!-- Top Opponent Row -->
+            <div class="flex items-center gap-2">
+              <div class="w-6 sm:w-7 shrink-0" aria-hidden="true"></div>
+              <div id="review-player-top"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian-950/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
               </div>
-              <span id="review-eval-label"
-                class="absolute left-0 right-0 bottom-1.5 text-center font-mono text-[9px] sm:text-[10px] font-extrabold tracking-tighter text-slate-900 z-20 pointer-events-none">
-                0.0
-              </span>
             </div>
 
-            <!-- Square Review Chessboard -->
-            <div class="relative flex-1 aspect-square rounded-lg overflow-hidden shadow-2xl ring-1 ring-slate-700/80">
-              <div id="review-chessboard" class="w-full h-full grid grid-cols-8 grid-rows-8"></div>
-              <svg id="review-arrows-svg" viewBox="0 0 800 800"
-                class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            <!-- Eval Bar + Square Review Chessboard -->
+            <div class="flex items-stretch gap-2">
+              <!-- Vertical Review Evaluation Bar -->
+              <div id="review-eval-bar" title="Evaluation: 0.00"
+                class="w-6 sm:w-7 rounded-lg overflow-hidden bg-slate-950 border border-slate-700/90 shadow-xl relative shrink-0 select-none">
+                <div id="review-eval-fill"
+                  class="absolute left-0 right-0 bottom-0 bg-slate-100 transition-all duration-300 ease-out"
+                  style="height: 50%;"></div>
+                <div
+                  class="absolute left-0 right-0 top-1/2 -translate-y-px h-[2px] bg-accent-500/80 z-10 pointer-events-none">
+                </div>
+                <span id="review-eval-label"
+                  class="absolute left-0 right-0 bottom-1.5 text-center font-mono text-[9px] sm:text-[10px] font-extrabold tracking-tighter text-slate-900 z-20 pointer-events-none">
+                  0.0
+                </span>
+              </div>
+
+              <!-- Square Review Chessboard -->
+              <div class="relative flex-1 aspect-square rounded-lg overflow-hidden shadow-2xl ring-1 ring-slate-700/80">
+                <div id="review-chessboard" class="w-full h-full grid grid-cols-8 grid-rows-8"></div>
+                <svg id="review-arrows-svg" viewBox="0 0 800 800"
+                  class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+              </div>
+            </div>
+
+            <!-- Bottom Opponent Row -->
+            <div class="flex items-center gap-2">
+              <div class="w-6 sm:w-7 shrink-0" aria-hidden="true"></div>
+              <div id="review-player-bottom"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian-950/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+              </div>
             </div>
           </div>
 
@@ -1568,6 +1636,23 @@
             <div class="w-full h-16 rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden">
               <svg id="review-eval-graph-svg" viewBox="0 0 640 64" preserveAspectRatio="none"
                 class="block w-full h-full cursor-pointer"></svg>
+            </div>
+          </div>
+
+          <!-- Time Spent Gantt Chart -->
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400 mb-0.5">
+              <span>Time Spent Gantt Chart (Click move to jump)</span>
+              <span id="rev-gantt-summary" class="text-amber-200/90">--</span>
+            </div>
+            <div id="rev-gantt-hover-info" class="text-[10px] font-mono text-slate-400 mb-1 min-h-[1rem] truncate"></div>
+            <div class="w-full rounded-lg bg-obsidian-950 border border-slate-800 overflow-hidden relative">
+              <svg id="review-time-gantt-svg" viewBox="0 0 640 96" preserveAspectRatio="none"
+                class="block w-full h-24"></svg>
+              <div id="rev-gantt-empty"
+                class="hidden px-3 py-6 text-center text-[11px] font-mono text-slate-500">
+                No clock timestamps ([%clk]) found in this game's PGN.
+              </div>
             </div>
           </div>
         </div>
@@ -1629,6 +1714,32 @@
           </div>
           <div id="rev-moves-list"
             class="px-4 py-3 max-h-[420px] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+
+        <!-- Current Position PGN -->
+        <div class="bg-obsidian-900 border border-slate-800/90 rounded-xl shadow-xl overflow-hidden">
+          <div class="px-4 py-2 bg-obsidian-850 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-xs sm:text-sm font-bold text-white truncate">Current Position PGN</h3>
+              <span id="rev-pgn-ply-badge"
+                class="px-1.5 py-0.5 rounded bg-obsidian-950 border border-slate-800 font-mono text-[10px] text-slate-400 shrink-0">0 plies</span>
+            </div>
+            <button id="btn-rev-copy-pgn" type="button" disabled
+              title="Copy current position PGN"
+              class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-[11px] font-semibold text-slate-200 inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+              <svg class="w-3.5 h-3.5 text-accent-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="rev-copy-pgn-label">Copy PGN</span>
+            </button>
+          </div>
+          <div class="p-3">
+            <textarea id="rev-pgn-output" readonly rows="3" spellcheck="false"
+              placeholder="Starting position — step forward or play a move to generate PGN"
+              class="w-full bg-obsidian-950 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] font-mono text-slate-200 placeholder-slate-500 resize-y focus:outline-none focus:border-accent-500 leading-relaxed"></textarea>
+          </div>
         </div>
       </section>
 
@@ -2398,6 +2509,8 @@
       reviewSubtitleLastUpdatedMs: 0,
       reviewSubtitleLastDepth: 0,
       reviewModalTargetGameId: null,
+      preMatchLocationPath: '/',
+      matchHistoryDepth: 0,
 
       // Opened Game Review State
       gameReview: {
@@ -2406,6 +2519,7 @@
         fens: [],
         moves: [],
         posAnalyses: [],
+        clockTimeline: null,
         currentPly: 0,
         selectedSquare: null,
         branchBasePly: null,
@@ -7811,7 +7925,7 @@
             // Continue to next queued match
           }
 
-          if (state.analysisQueue[0] === nextUrl) {
+          if (!abortToken.aborted && state.analysisQueue[0] === nextUrl) {
             state.analysisQueue.shift();
           }
           state.activeQueueAbortToken = null;
@@ -7843,6 +7957,28 @@
       syncGamesListQueueButtonsInPlace();
     }
 
+    function openClearQueueConfirmModal() {
+      const count = state.analysisQueue.length;
+      if (!state.queueRunning && count === 0) return;
+      const modal = document.getElementById('confirm-clear-queue-modal');
+      const msgEl = document.getElementById('confirm-clear-queue-message');
+      if (msgEl) {
+        const matchWord = count === 1 ? 'match' : 'matches';
+        if (state.queueRunning && count > 0) {
+          msgEl.textContent = `This will stop the active background analysis and remove ${count} queued ${matchWord} from the queue. Already completed reviews remain saved in your local database.`;
+        } else if (state.queueRunning) {
+          msgEl.textContent = 'This will stop the active background analysis and clear the queue. Already completed reviews remain saved in your local database.';
+        } else {
+          msgEl.textContent = `This will remove ${count} queued ${matchWord} from the analysis queue. Already completed reviews remain saved in your local database.`;
+        }
+      }
+      modal?.classList.remove('hidden');
+    }
+
+    function closeClearQueueConfirmModal() {
+      document.getElementById('confirm-clear-queue-modal')?.classList.add('hidden');
+    }
+
     function clearAnalysisQueue() {
       state.queueRunning = false;
       if (state.activeQueueAbortToken) {
@@ -7857,7 +7993,8 @@
     }
 
     function renderQueueControlsAndDropdown() {
-      const dot = document.getElementById('queue-status-dot');
+      const toggleBtn = document.getElementById('btn-header-queue-toggle');
+      const clearHeaderBtn = document.getElementById('btn-header-queue-clear');
       const label = document.getElementById('queue-status-label');
       const dropdownCount = document.getElementById('queue-dropdown-count');
       const startBtn = document.getElementById('btn-start-queue');
@@ -7869,13 +8006,46 @@
       const count = state.analysisQueue.length;
       if (label) label.textContent = `Queue: ${count} match${count === 1 ? '' : 'es'}`;
       if (dropdownCount) dropdownCount.textContent = String(count);
-      if (dot) {
-        dot.className = state.queueRunning
-          ? 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0 transition-colors'
-          : count > 0
-            ? 'inline-block w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 transition-colors'
-            : 'inline-block w-1.5 h-1.5 rounded-full bg-slate-600 shrink-0 transition-colors';
+
+      if (toggleBtn) {
+        const playSvg = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"></polygon></svg>`;
+        const pauseSvg = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+        if (state.queueRunning) {
+          toggleBtn.disabled = false;
+          toggleBtn.dataset.queueToggleState = 'running';
+          toggleBtn.className = 'w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-emerald-500/20 hover:bg-amber-500/25 border-emerald-500/50 hover:border-amber-400/60 text-emerald-300 hover:text-amber-200 cursor-pointer';
+          toggleBtn.innerHTML = pauseSvg;
+          toggleBtn.title = 'Pause analysis queue';
+          toggleBtn.setAttribute('aria-label', 'Pause analysis queue');
+        } else if (count > 0) {
+          toggleBtn.disabled = false;
+          toggleBtn.dataset.queueToggleState = 'paused';
+          toggleBtn.className = 'w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-amber-500/20 hover:bg-emerald-500/25 border-amber-500/50 hover:border-emerald-400/60 text-amber-300 hover:text-emerald-200 cursor-pointer';
+          toggleBtn.innerHTML = playSvg;
+          toggleBtn.title = 'Start analysis queue';
+          toggleBtn.setAttribute('aria-label', 'Start analysis queue');
+        } else {
+          toggleBtn.disabled = true;
+          toggleBtn.dataset.queueToggleState = 'empty';
+          toggleBtn.className = 'w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-obsidian-900 border-slate-700/80 text-slate-600 cursor-not-allowed opacity-60';
+          toggleBtn.innerHTML = playSvg;
+          toggleBtn.title = 'Queue is empty — add matches in the Games tab';
+          toggleBtn.setAttribute('aria-label', 'Start analysis queue (empty)');
+        }
       }
+
+      if (clearHeaderBtn) {
+        if (state.queueRunning || count > 0) {
+          clearHeaderBtn.disabled = false;
+          clearHeaderBtn.className = 'w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-rose-950/50 hover:bg-rose-600/35 border-rose-500/40 hover:border-rose-400/70 text-rose-300 hover:text-rose-100 cursor-pointer';
+          clearHeaderBtn.title = 'Stop & clear analysis queue';
+        } else {
+          clearHeaderBtn.disabled = true;
+          clearHeaderBtn.className = 'w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0 transition border bg-obsidian-900 border-slate-800 text-slate-600 cursor-not-allowed opacity-50';
+          clearHeaderBtn.title = 'Queue is empty';
+        }
+      }
+
       if (!state.queueRunning) {
         setQueueActiveProgress('');
       }
@@ -8347,8 +8517,524 @@
       }
     }
 
+    // =========================================================================
+    // PGN CLOCK PARSING, SPLIT PLAYER BARS, GANTT CHART & /matches/{id} ROUTING
+    // =========================================================================
+    function parseTimeControlHeader(tcStr) {
+      const raw = String(tcStr || '').trim();
+      if (!raw || raw === '-') {
+        return { baseSec: null, incSec: 0, displayLabel: '' };
+      }
+      const m = raw.match(/^(\d+)(?:\+(\d+))?$/);
+      if (!m) {
+        return { baseSec: null, incSec: 0, displayLabel: raw };
+      }
+      const baseSec = parseInt(m[1], 10);
+      const incSec = m[2] ? parseInt(m[2], 10) : 0;
+      const baseMin = baseSec >= 60 && baseSec % 60 === 0 ? `${baseSec / 60}` : `${baseSec}s`;
+      const displayLabel = baseSec >= 60 && baseSec % 60 === 0 ? `${baseMin}+${incSec}` : `${baseSec}+${incSec}`;
+      return { baseSec, incSec, displayLabel };
+    }
+
+    function parseClockTimestampToSeconds(str) {
+      const raw = String(str || '').trim();
+      if (!raw) return null;
+      const parts = raw.split(':');
+      if (parts.length === 3) {
+        const h = parseFloat(parts[0]);
+        const m = parseFloat(parts[1]);
+        const s = parseFloat(parts[2]);
+        if (!Number.isFinite(h) || !Number.isFinite(m) || !Number.isFinite(s)) return null;
+        return Math.max(0, h * 3600 + m * 60 + s);
+      }
+      if (parts.length === 2) {
+        const m = parseFloat(parts[0]);
+        const s = parseFloat(parts[1]);
+        if (!Number.isFinite(m) || !Number.isFinite(s)) return null;
+        return Math.max(0, m * 60 + s);
+      }
+      return null;
+    }
+
+    function formatClockSeconds(sec) {
+      if (sec === null || sec === undefined || !Number.isFinite(sec)) return '—';
+      const clamped = Math.max(0, sec);
+      if (clamped >= 3600) {
+        const total = Math.floor(clamped + 1e-9);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      if (clamped < 20) {
+        const tenths = Math.floor(clamped * 10 + 1e-9) / 10;
+        const whole = Math.floor(tenths);
+        const dec = Math.round((tenths - whole) * 10);
+        return `0:${String(whole).padStart(2, '0')}.${dec}`;
+      }
+      const total = Math.floor(clamped + 1e-9);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDurationShort(sec) {
+      if (sec === null || sec === undefined || !Number.isFinite(sec)) return '—';
+      const clamped = Math.max(0, sec);
+      if (clamped >= 3600) {
+        const h = Math.floor(clamped / 3600);
+        const m = Math.floor((clamped % 3600) / 60);
+        return `${h}h ${m}m`;
+      }
+      if (clamped >= 60) {
+        const total = Math.round(clamped);
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return s > 0 ? `${m}m ${s}s` : `${m}m`;
+      }
+      const rounded = Math.round(clamped * 10) / 10;
+      if (rounded >= 1 && Math.abs(rounded - Math.round(rounded)) < 0.05) {
+        return `${Math.round(rounded)}s`;
+      }
+      return `${rounded.toFixed(1)}s`;
+    }
+
+    function extractPgnClockTimeline(pgnText, plyCount) {
+      const headers = parsePgnHeaders(pgnText);
+      const tc = parseTimeControlHeader(headers.timecontrol || headers.TimeControl || '');
+      const raw = String(pgnText || '');
+      const lines = raw.split(/\r?\n/);
+      const bodyLines = [];
+      let inHeaders = true;
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (inHeaders && /^\[.*\]$/.test(trimmed)) continue;
+        if (inHeaders && trimmed === '') continue;
+        inHeaders = false;
+        bodyLines.push(line);
+      }
+      const body = bodyLines.join('\n');
+
+      // Tokenize mainline movetext while keeping {...} comments intact and stripping nested (...) variations & ; line comments
+      const plyClockAfterSec = new Array(Math.max(0, plyCount)).fill(null);
+      let curPly = -1;
+      let parenDepth = 0;
+      let i = 0;
+      const len = body.length;
+
+      while (i < len) {
+        const ch = body[i];
+        if (ch === ';') {
+          while (i < len && body[i] !== '\n') i++;
+          continue;
+        }
+        if (ch === '{') {
+          const endIdx = body.indexOf('}', i + 1);
+          const comment = endIdx === -1 ? body.slice(i + 1) : body.slice(i + 1, endIdx);
+          if (parenDepth === 0 && curPly >= 0 && curPly < plyCount) {
+            const clkMatch = comment.match(/\[%clk\s+([0-9]+:[0-9]{2}(?::[0-9]{2})?(?:\.[0-9]+)?)\]/i);
+            if (clkMatch) {
+              const parsed = parseClockTimestampToSeconds(clkMatch[1]);
+              if (parsed !== null) {
+                plyClockAfterSec[curPly] = parsed;
+              }
+            }
+          }
+          i = endIdx === -1 ? len : endIdx + 1;
+          continue;
+        }
+        if (ch === '(') {
+          parenDepth++;
+          i++;
+          continue;
+        }
+        if (ch === ')') {
+          parenDepth = Math.max(0, parenDepth - 1);
+          i++;
+          continue;
+        }
+        if (/\s/.test(ch)) {
+          i++;
+          continue;
+        }
+        let j = i;
+        while (j < len && !/[\s{}();]/.test(body[j])) j++;
+        const tok = body.slice(i, j);
+        i = j;
+        if (parenDepth > 0) continue;
+        if (!tok) continue;
+        if (/^\d+\.+$/.test(tok)) continue;
+        if (/^\$\d+$/.test(tok)) continue;
+        if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)) break;
+        // Handle move numbers glued to SAN (e.g. "1.e4" or "12...Nf6")
+        const cleanTok = tok.replace(/^\d+\.+/, '');
+        if (!cleanTok) continue;
+        curPly++;
+      }
+
+      const hasClocks = plyClockAfterSec.some(v => v !== null);
+      let whiteCur = tc.baseSec !== null ? tc.baseSec : (plyClockAfterSec[0] ?? null);
+      let blackCur = tc.baseSec !== null ? tc.baseSec : (plyClockAfterSec[1] ?? plyClockAfterSec[0] ?? null);
+
+      const clocksAtPly = [{ whiteSec: whiteCur, blackSec: blackCur }];
+      const moveTimings = [];
+      let elapsed = 0;
+      let whiteTotalSpentSec = 0;
+      let blackTotalSpentSec = 0;
+      let maxSpentMove = null;
+
+      for (let p = 0; p < plyCount; p++) {
+        const color = p % 2 === 0 ? 'w' : 'b';
+        const prevColorSec = color === 'w' ? whiteCur : blackCur;
+        const afterSec = plyClockAfterSec[p];
+        let spentSec = null;
+        if (afterSec !== null && prevColorSec !== null) {
+          spentSec = p < 2
+            ? Math.max(0, prevColorSec - afterSec)
+            : Math.max(0, prevColorSec + tc.incSec - afterSec);
+        }
+        if (afterSec !== null) {
+          if (color === 'w') whiteCur = afterSec;
+          else blackCur = afterSec;
+        }
+        clocksAtPly.push({ whiteSec: whiteCur, blackSec: blackCur });
+
+        const dur = spentSec !== null ? spentSec : 0;
+        const startElapsedSec = elapsed;
+        elapsed += dur;
+        const timing = {
+          ply: p + 1,
+          color,
+          remainingSec: afterSec,
+          spentSec,
+          startElapsedSec,
+          endElapsedSec: elapsed
+        };
+        moveTimings.push(timing);
+
+        if (spentSec !== null) {
+          if (color === 'w') whiteTotalSpentSec += spentSec;
+          else blackTotalSpentSec += spentSec;
+          if (!maxSpentMove || spentSec > maxSpentMove.spentSec) {
+            maxSpentMove = timing;
+          }
+        }
+      }
+
+      return {
+        hasClocks,
+        timeControl: tc,
+        clocksAtPly,
+        moveTimings,
+        totalElapsedSec: elapsed,
+        whiteTotalSpentSec,
+        blackTotalSpentSec,
+        maxSpentMove
+      };
+    }
+
+    function renderReviewPlayerBars() {
+      const topEl = document.getElementById('review-player-top');
+      const bottomEl = document.getElementById('review-player-bottom');
+      const gr = state.gameReview;
+      const gameRow = gr.activeGame;
+      if (!topEl || !bottomEl || !gameRow) return;
+
+      const topColor = gr.flipped ? 'w' : 'b';
+      const bottomColor = gr.flipped ? 'b' : 'w';
+      const isBranch = gr.branchFens.length > 0;
+      const clockPly = (isBranch && gr.branchBasePly !== null) ? gr.branchBasePly : gr.currentPly;
+      const clk = gr.clockTimeline?.clocksAtPly?.[clockPly] || { whiteSec: null, blackSec: null };
+      const lastTiming = clockPly > 0 ? gr.clockTimeline?.moveTimings?.[clockPly - 1] : null;
+      const turnColor = clockPly % 2 === 0 ? 'w' : 'b';
+      const justMovedColor = clockPly > 0 ? (clockPly % 2 === 1 ? 'w' : 'b') : null;
+
+      const renderBar = (el, slotName, color) => {
+        const isWhite = color === 'w';
+        const username = isWhite ? gameRow.white_user : gameRow.black_user;
+        const rating = isWhite ? gameRow.white_rating : gameRow.black_rating;
+        const sec = isWhite ? clk.whiteSec : clk.blackSec;
+        const isYou = gameRow.player_color === color;
+        const isLow = sec !== null && sec < 30;
+        const isActiveSide = justMovedColor ? color === justMovedColor : color === turnColor;
+        const showSpent = lastTiming && lastTiming.color === color && lastTiming.spentSec !== null;
+
+        const swatchCls = isWhite
+          ? 'w-3 h-3 rounded-sm bg-slate-100 border border-slate-400/50 shrink-0 inline-block'
+          : 'w-3 h-3 rounded-sm bg-slate-800 border border-slate-500 shrink-0 inline-block';
+
+        const clockCls = isLow
+          ? 'bg-rose-950/75 border-rose-500/70 text-rose-200'
+          : isActiveSide && sec !== null
+            ? 'bg-obsidian-850 border-accent-500/60 text-white'
+            : 'bg-obsidian-900 border-slate-700/80 text-slate-300';
+
+        el.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="${swatchCls}"></span>
+            <span class="font-semibold text-white truncate">${escapeHtml(username)}</span>
+            <span class="font-mono text-[11px] text-slate-400 shrink-0">(${rating || '—'})</span>
+            ${isYou ? '<span class="px-1.5 py-0.5 rounded bg-accent-500/20 border border-accent-500/40 text-accent-300 font-mono text-[9px] font-bold uppercase shrink-0">YOU</span>' : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${isBranch ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-sky-300 font-mono text-[9px] uppercase">Branch</span>' : ''}
+            ${showSpent ? `<span class="font-mono text-[10px] text-slate-400" title="Time spent on this move">-${escapeHtml(formatDurationShort(lastTiming.spentSec))}</span>` : ''}
+            <span
+              id="review-clock-${slotName}"
+              data-clock-color="${color}"
+              class="px-2 py-0.5 rounded-md border font-mono text-xs font-bold tabular-nums min-w-[3.75rem] text-center ${clockCls}"
+              title="Remaining clock time"
+            >${escapeHtml(formatClockSeconds(sec))}</span>
+          </div>
+        `;
+      };
+
+      renderBar(topEl, 'top', topColor);
+      renderBar(bottomEl, 'bottom', bottomColor);
+    }
+
+    function updateGanttReadoutForPly(ply) {
+      const infoEl = document.getElementById('rev-gantt-hover-info');
+      const gr = state.gameReview;
+      const ct = gr.clockTimeline;
+      if (!infoEl) return;
+      if (!ct || !ct.hasClocks || !ct.moveTimings.length) {
+        infoEl.textContent = '';
+        return;
+      }
+      if (!ply || ply < 1 || ply > ct.moveTimings.length) {
+        infoEl.textContent = 'Starting position — click any Gantt bar to jump to that move';
+        return;
+      }
+      const mt = ct.moveTimings[ply - 1];
+      const mv = gr.moves[ply - 1];
+      const moveNum = Math.ceil(ply / 2);
+      const prefix = mt.color === 'w' ? `${moveNum}.` : `${moveNum}...`;
+      const san = mv?.san || '';
+      infoEl.textContent = `Move ${prefix} ${san} • Spent: ${formatDurationShort(mt.spentSec)} • Remaining: ${formatClockSeconds(mt.remainingSec)}`;
+    }
+
+    function renderReviewTimeGanttChart() {
+      const svg = document.getElementById('review-time-gantt-svg');
+      const emptyEl = document.getElementById('rev-gantt-empty');
+      const summaryEl = document.getElementById('rev-gantt-summary');
+      const gr = state.gameReview;
+      const ct = gr.clockTimeline;
+      if (!svg || !emptyEl) return;
+
+      if (!ct || !ct.hasClocks || !ct.moveTimings.length) {
+        svg.classList.add('hidden');
+        svg.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        if (summaryEl) summaryEl.textContent = 'No clock data';
+        updateGanttReadoutForPly(0);
+        return;
+      }
+
+      svg.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      if (summaryEl) {
+        let sumText = `W: ${formatDurationShort(ct.whiteTotalSpentSec)} • B: ${formatDurationShort(ct.blackTotalSpentSec)}`;
+        if (ct.maxSpentMove && ct.maxSpentMove.spentSec > 0) {
+          const mNum = Math.ceil(ct.maxSpentMove.ply / 2);
+          const mDot = ct.maxSpentMove.color === 'w' ? '.' : '...';
+          const mSan = gr.moves[ct.maxSpentMove.ply - 1]?.san || '';
+          sumText += ` • Max: ${formatDurationShort(ct.maxSpentMove.spentSec)} (${mNum}${mDot}${mSan})`;
+        }
+        summaryEl.textContent = sumText;
+      }
+
+      const W = 640;
+      const leftPad = 56;
+      const rightPad = 8;
+      const plotW = W - leftPad - rightPad;
+      const useElapsedScale = ct.totalElapsedSec > 0;
+      const scaleTotal = useElapsedScale ? ct.totalElapsedSec : Math.max(1, ct.moveTimings.length);
+
+      const parts = [];
+      // Swimlane backgrounds & labels
+      parts.push(`<rect x="${leftPad}" y="8" width="${plotW}" height="28" rx="3" fill="#26221e" fill-opacity="0.7" />`);
+      parts.push(`<rect x="${leftPad}" y="46" width="${plotW}" height="28" rx="3" fill="#26221e" fill-opacity="0.7" />`);
+      parts.push(`<line x1="${leftPad}" y1="41" x2="${leftPad + plotW}" y2="41" stroke="#3a342e" stroke-width="1" stroke-dasharray="3 3" />`);
+      parts.push(`<text x="${leftPad - 8}" y="26" text-anchor="end" fill="#e4dbd0" font-size="10" font-family="IBM Plex Mono, monospace" font-weight="600">White</text>`);
+      parts.push(`<text x="${leftPad - 8}" y="64" text-anchor="end" fill="#d67d50" font-size="10" font-family="IBM Plex Mono, monospace" font-weight="600">Black</text>`);
+
+      // Vertical time gridlines & bottom ticks
+      const tickCount = 4;
+      for (let t = 0; t <= tickCount; t++) {
+        const frac = t / tickCount;
+        const tx = leftPad + frac * plotW;
+        const anchor = t === 0 ? 'start' : t === tickCount ? 'end' : 'middle';
+        const tickLabel = useElapsedScale ? formatDurationShort(ct.totalElapsedSec * frac) : `${Math.round(ct.moveTimings.length * frac)}`;
+        parts.push(`<line x1="${tx.toFixed(1)}" y1="8" x2="${tx.toFixed(1)}" y2="75" stroke="#3a342e" stroke-opacity="0.55" stroke-width="0.8" />`);
+        parts.push(`<text x="${tx.toFixed(1)}" y="89" text-anchor="${anchor}" fill="#7f7567" font-size="9" font-family="IBM Plex Mono, monospace">${escapeHtml(tickLabel)}</text>`);
+      }
+
+      let activeCursorX = null;
+
+      ct.moveTimings.forEach((mt, idx) => {
+        let x;
+        let rawW;
+        if (useElapsedScale) {
+          x = leftPad + (mt.startElapsedSec / scaleTotal) * plotW;
+          rawW = ((mt.spentSec || 0) / scaleTotal) * plotW;
+        } else {
+          const slotW = plotW / scaleTotal;
+          x = leftPad + idx * slotW;
+          rawW = slotW;
+        }
+        let w = Math.max(2.5, rawW);
+        if (x > leftPad + plotW - 2.5) x = leftPad + plotW - 2.5;
+        if (x + w > leftPad + plotW) w = Math.max(2.5, leftPad + plotW - x);
+        const y = mt.color === 'w' ? 10 : 48;
+        const h = 24;
+        const isActive = gr.branchFens.length === 0 && gr.currentPly === mt.ply;
+        const fill = isActive ? '#38bdf8' : (mt.color === 'w' ? '#e4dbd0' : '#d67d50');
+        const moveNum = Math.ceil(mt.ply / 2);
+        const prefix = mt.color === 'w' ? `${moveNum}.` : `${moveNum}...`;
+        const san = gr.moves[idx]?.san || '';
+        const titleText = `${prefix} ${san} — Spent: ${formatDurationShort(mt.spentSec)} • Left: ${formatClockSeconds(mt.remainingSec)}`;
+
+        if (isActive) {
+          activeCursorX = x + w / 2;
+        }
+
+        parts.push(
+          `<rect data-gantt-ply="${mt.ply}" data-gantt-color="${mt.color}" data-gantt-spent="${(mt.spentSec ?? 0).toFixed(2)}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${h}" rx="2" fill="${fill}" stroke="#151311" stroke-width="0.8" class="cursor-pointer"><title>${escapeHtml(titleText)}</title></rect>`
+        );
+      });
+
+      if (activeCursorX !== null) {
+        parts.push(
+          `<line x1="${activeCursorX.toFixed(2)}" y1="6" x2="${activeCursorX.toFixed(2)}" y2="76" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.9" pointer-events="none" />`
+        );
+      }
+
+      svg.innerHTML = parts.join('');
+      updateGanttReadoutForPly(gr.branchFens.length === 0 ? gr.currentPly : (gr.branchBasePly ?? 0));
+
+      svg.onclick = (ev) => {
+        const rectEl = ev.target.closest?.('[data-gantt-ply]');
+        if (!rectEl) return;
+        const ply = parseInt(rectEl.dataset.ganttPly, 10);
+        if (Number.isFinite(ply)) jumpToReviewPly(ply);
+      };
+      svg.onmousemove = (ev) => {
+        const rectEl = ev.target.closest?.('[data-gantt-ply]');
+        if (!rectEl) return;
+        const ply = parseInt(rectEl.dataset.ganttPly, 10);
+        if (Number.isFinite(ply)) updateGanttReadoutForPly(ply);
+      };
+      svg.onmouseleave = () => {
+        const g = state.gameReview;
+        updateGanttReadoutForPly(g.branchFens.length === 0 ? g.currentPly : (g.branchBasePly ?? 0));
+      };
+    }
+
+    function canUseHistoryPathRouting() {
+      return (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+        typeof window.history?.pushState === 'function';
+    }
+
+    function extractMatchIdFromGameUrl(gameUrl) {
+      const cleaned = String(gameUrl || '').trim().split(/[?#]/)[0].replace(/\/+$/, '');
+      if (!cleaned) return '';
+      try {
+        const parsed = new URL(cleaned);
+        const segs = parsed.pathname.split('/').filter(Boolean);
+        if (!segs.length) return cleaned;
+        if (parsed.hostname.toLowerCase().endsWith('lichess.org')) {
+          return segs[0];
+        }
+        return segs[segs.length - 1];
+      } catch (e) {
+        const segs = cleaned.split('/').filter(Boolean);
+        return segs.length ? segs[segs.length - 1] : cleaned;
+      }
+    }
+
+    function getMatchIdFromLocationPathname(pathname = window.location.pathname) {
+      const m = String(pathname || '').match(/^\/matches\/([^/?#]+)\/?$/);
+      if (!m) return null;
+      try {
+        return decodeURIComponent(m[1]);
+      } catch (e) {
+        return m[1];
+      }
+    }
+
+    function findGameUrlByMatchId(matchId) {
+      if (!state.db || !matchId) return null;
+      const target = String(matchId).trim();
+      if (!target) return null;
+      const res = state.db.exec(`
+        SELECT game_url, COALESCE(platform, 'chess.com'), LOWER(username)
+        FROM games
+        ORDER BY end_time DESC;
+      `);
+      if (!res.length || !res[0].values.length) return null;
+      const activePlat = normalizePlatform(state.activePlatform);
+      const activeUser = String(state.activeUsername || '').trim().toLowerCase();
+      let fallbackUrl = null;
+      for (const row of res[0].values) {
+        const url = String(row[0] || '');
+        const plat = normalizePlatform(row[1]);
+        const user = String(row[2] || '').toLowerCase();
+        const extracted = extractMatchIdFromGameUrl(url);
+        if (url === target || extracted === target) {
+          if (plat === activePlat && (!activeUser || user === activeUser)) {
+            return url;
+          }
+          if (!fallbackUrl) fallbackUrl = url;
+        }
+      }
+      return fallbackUrl;
+    }
+
+    function syncUrlForOpenMatch(gameRow, historyMode = 'push') {
+      if (!gameRow || !canUseHistoryPathRouting() || historyMode === 'none') return;
+      const matchId = extractMatchIdFromGameUrl(gameRow.game_url);
+      if (!matchId) return;
+      const targetPath = `/matches/${encodeURIComponent(matchId)}`;
+      if (!getMatchIdFromLocationPathname(window.location.pathname)) {
+        state.preMatchLocationPath = (window.location.pathname || '/') + (window.location.search || '') + (window.location.hash || '');
+      }
+      try {
+        if (historyMode === 'replace' || window.location.pathname === targetPath) {
+          window.history.replaceState({ view: 'match', gameUrl: gameRow.game_url, matchId }, '', targetPath);
+        } else {
+          window.history.pushState({ view: 'match', gameUrl: gameRow.game_url, matchId }, '', targetPath);
+          state.matchHistoryDepth++;
+        }
+      } catch (e) { }
+    }
+
+    function handleRoutePopState(ev) {
+      const matchId = getMatchIdFromLocationPathname(window.location.pathname);
+      if (!matchId) {
+        state.matchHistoryDepth = Math.max(0, state.matchHistoryDepth - 1);
+        if (state.gameReview.activeGame) {
+          closeGameReviewSubview({ updateHistory: false });
+        }
+        if (state.activeTab !== 'games') {
+          switchMainTab('games', { keepUrl: true });
+        }
+        return;
+      }
+      const targetUrl = ev?.state?.gameUrl || findGameUrlByMatchId(matchId);
+      if (targetUrl) {
+        if (state.activeTab !== 'games') {
+          switchMainTab('games', { keepUrl: true });
+        }
+        openGameReviewByUrl(targetUrl, 0, { historyMode: 'none' });
+      } else if (state.gameReview.activeGame) {
+        closeGameReviewSubview({ updateHistory: false });
+      }
+    }
+
     // Opened Game Review Sub-view & What-If Branching
-    function openGameReviewByUrl(gameUrl, initialPly = 0) {
+    function openGameReviewByUrl(gameUrl, initialPly = 0, options = {}) {
       const gameRow = getGameRowByUrl(gameUrl);
       if (!gameRow) return;
 
@@ -8365,6 +9051,8 @@
         replay.move(mv);
         fens.push(replay.fen());
       }
+
+      const clockTimeline = extractPgnClockTimeline(gameRow.pgn, history.length);
 
       const safeUrl = String(gameUrl).replace(/'/g, "''");
       const revRes = state.db.exec(`
@@ -8411,6 +9099,7 @@
         fens,
         moves: savedMoves,
         posAnalyses,
+        clockTimeline,
         currentPly: Math.max(0, Math.min(fens.length - 1, initialPly)),
         selectedSquare: null,
         branchBasePly: null,
@@ -8439,29 +9128,33 @@
       const wAccEl = document.getElementById('review-white-accuracy');
       const bAccEl = document.getElementById('review-black-accuracy');
       const depthBadge = document.getElementById('rev-saved-depth-badge');
-      const playersHeader = document.getElementById('review-players-header');
+      const metaEl = document.getElementById('review-match-meta');
 
       if (wAccEl) wAccEl.textContent = whiteAcc !== null ? `W: ${whiteAcc.toFixed(1)}%` : 'W: --%';
       if (bAccEl) bAccEl.textContent = blackAcc !== null ? `B: ${blackAcc.toFixed(1)}%` : 'B: --%';
       if (depthBadge) depthBadge.textContent = savedDepth ? `Saved Depth: D${savedDepth}` : 'Saved Depth: None (Live Engine)';
-      if (playersHeader) {
-        playersHeader.innerHTML = `
-          <div class="flex items-center gap-2 font-semibold text-white truncate">
-            <span class="w-2.5 h-2.5 rounded-sm bg-slate-100 inline-block"></span>
-            <span>${escapeHtml(gameRow.white_user)} (${gameRow.white_rating})</span>
-            <span class="text-slate-500">vs</span>
-            <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-slate-500 inline-block"></span>
-            <span>${escapeHtml(gameRow.black_user)} (${gameRow.black_rating})</span>
+      if (metaEl) {
+        const tcLabel = clockTimeline?.timeControl?.displayLabel || '';
+        const timeClassLabel = gameRow.time_class ? `${gameRow.time_class.charAt(0).toUpperCase()}${gameRow.time_class.slice(1)}` : '';
+        const leftParts = [timeClassLabel, tcLabel].filter(Boolean);
+        metaEl.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 truncate">
+            ${leftParts.length ? `<span class="px-1.5 py-0.5 rounded bg-obsidian-900 border border-slate-700/80 text-slate-200 text-[10px] shrink-0">${escapeHtml(leftParts.join(' • '))}</span>` : ''}
+            <span class="truncate text-slate-400">${escapeHtml(getPlatformDisplayName(gameRow.platform))}</span>
           </div>
-          <span class="font-mono text-[11px] text-slate-400 shrink-0">${formatDateTimeFromUnix(gameRow.end_time)}</span>
+          <span class="shrink-0">${formatDateTimeFromUnix(gameRow.end_time)}</span>
         `;
       }
 
+      syncUrlForOpenMatch(gameRow, options.historyMode || 'push');
+      renderReviewPlayerBars();
       renderReviewEvalGraph();
+      renderReviewTimeGanttChart();
       jumpToReviewPly(state.gameReview.currentPly);
     }
 
-    function closeGameReviewSubview() {
+    function closeGameReviewSubview(options = {}) {
+      const { updateHistory = true, preferHistoryBack = false } = options;
       stopActiveReviewSearch();
       state.gameReview.activeGame = null;
       document.getElementById('game-review-subview')?.classList.add('hidden');
@@ -8469,6 +9162,16 @@
       renderGamesList();
       if (state.activeTab === 'variations') {
         startEngineAnalysisForCurrentBoard();
+      }
+      if (updateHistory && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
+        if (preferHistoryBack && state.matchHistoryDepth > 0) {
+          state.matchHistoryDepth = Math.max(0, state.matchHistoryDepth - 1);
+          window.history.back();
+        } else {
+          try {
+            window.history.replaceState({ view: 'games' }, '', state.preMatchLocationPath || '/');
+          } catch (e) { }
+        }
       }
     }
 
@@ -8485,6 +9188,45 @@
         fen: gr.fens[gr.currentPly] || START_FEN,
         isBranch: false
       };
+    }
+
+    function buildCurrentReviewPositionPgn() {
+      const gr = state.gameReview;
+      if (!gr.activeGame) return '';
+      const isBranch = gr.branchFens.length > 0 && gr.branchCursor >= 0;
+      const basePly = isBranch ? (gr.branchBasePly ?? gr.currentPly) : gr.currentPly;
+      const sans = gr.moves.slice(0, Math.max(0, basePly)).map(m => m?.san).filter(Boolean);
+      if (isBranch) {
+        const bSans = gr.branchSans.slice(0, gr.branchCursor + 1).filter(Boolean);
+        sans.push(...bSans);
+      }
+      if (!sans.length) return '';
+      const tokens = [];
+      for (let i = 0; i < sans.length; i++) {
+        if (i % 2 === 0) tokens.push(`${Math.floor(i / 2) + 1}. ${sans[i]}`);
+        else tokens.push(sans[i]);
+      }
+      return tokens.join(' ');
+    }
+
+    function renderReviewCurrentPositionPgn() {
+      const outEl = document.getElementById('rev-pgn-output');
+      const copyBtn = document.getElementById('btn-rev-copy-pgn');
+      const badgeEl = document.getElementById('rev-pgn-ply-badge');
+      const gr = state.gameReview;
+      const pgn = buildCurrentReviewPositionPgn();
+      if (outEl) outEl.value = pgn;
+      if (copyBtn) copyBtn.disabled = !pgn;
+      if (badgeEl) {
+        const isBranch = gr.branchFens.length > 0 && gr.branchCursor >= 0;
+        if (isBranch) {
+          const basePly = gr.branchBasePly ?? gr.currentPly;
+          badgeEl.textContent = `${basePly} + ${gr.branchCursor + 1} (branch)`;
+        } else {
+          const p = Math.max(0, gr.currentPly || 0);
+          badgeEl.textContent = `${p} ${p === 1 ? 'ply' : 'plies'}`;
+        }
+      }
     }
 
     function updateReviewBranchHeaderUI() {
@@ -8520,6 +9262,7 @@
           }
         }
       }
+      renderReviewCurrentPositionPgn();
     }
 
     function jumpToReviewPly(ply) {
@@ -8534,8 +9277,10 @@
       gr.currentPly = Math.max(0, Math.min(gr.fens.length - 1, ply));
 
       updateReviewBranchHeaderUI();
+      renderReviewPlayerBars();
       renderReviewMovesList();
       renderReviewEvalGraph();
+      renderReviewTimeGanttChart();
 
       const activeFen = gr.fens[gr.currentPly];
       prepareAndStartReviewAnalysis(activeFen, false);
@@ -8734,6 +9479,7 @@
       gr.selectedSquare = null;
 
       updateReviewBranchHeaderUI();
+      renderReviewPlayerBars();
       renderReviewMovesList();
       prepareAndStartReviewAnalysis(chess.fen(), true);
     }
@@ -8774,6 +9520,7 @@
       gr.branchCursor = clamped;
       gr.selectedSquare = null;
       updateReviewBranchHeaderUI();
+      renderReviewPlayerBars();
       renderReviewMovesList();
       prepareAndStartReviewAnalysis(gr.branchFens[clamped], true);
     }
@@ -8790,6 +9537,7 @@
       gr.branchCursor = gr.branchFens.length - 1;
       gr.selectedSquare = null;
       updateReviewBranchHeaderUI();
+      renderReviewPlayerBars();
       renderReviewMovesList();
       const activePos = getActiveReviewPosition();
       if (activePos) prepareAndStartReviewAnalysis(activePos.fen, true);
@@ -9060,7 +9808,7 @@
       document.getElementById('review-depth-modal')?.classList.add('hidden');
     }
 
-    function switchMainTab(tab) {
+    function switchMainTab(tab, options = {}) {
       state.activeTab = tab;
       const viewVar = document.getElementById('view-variations');
       const viewGames = document.getElementById('view-games');
@@ -9088,6 +9836,7 @@
         viewGames?.classList.add('flex');
         if (btnGames) btnGames.className = activeBtnCls;
         if (state.gameReview.activeGame) {
+          if (!options.keepUrl) syncUrlForOpenMatch(state.gameReview.activeGame, 'replace');
           const activePos = getActiveReviewPosition();
           if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
         } else {
@@ -9100,12 +9849,18 @@
         viewGraphs?.classList.remove('hidden');
         viewGraphs?.classList.add('flex');
         if (btnGraphs) btnGraphs.className = activeBtnCls;
+        if (!options.keepUrl && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
+          try { window.history.replaceState({ view: 'graphs' }, '', state.preMatchLocationPath || '/'); } catch (e) { }
+        }
         renderGamesClassificationsGraph(false);
       } else {
         stopActiveReviewSearch();
         state.activeTab = 'variations';
         viewVar?.classList.remove('hidden');
         if (btnVar) btnVar.className = activeBtnCls;
+        if (!options.keepUrl && canUseHistoryPathRouting() && getMatchIdFromLocationPathname(window.location.pathname)) {
+          try { window.history.replaceState({ view: 'variations' }, '', state.preMatchLocationPath || '/'); } catch (e) { }
+        }
         renderRecordedMovesStatsForCurrentPosition();
         startEngineAnalysisForCurrentBoard();
       }
@@ -10050,7 +10805,7 @@
           schedulePersistDatabaseToIndexedDB();
         }
         if (state.gameReview.activeGame) {
-          closeGameReviewSubview();
+          closeGameReviewSubview({ updateHistory: true, preferHistoryBack: false });
         }
         applyGlobalDateRangeFilter(false);
       });
@@ -10195,7 +10950,28 @@
       document.getElementById('btn-queue-unreviewed')?.addEventListener('click', queueAllUnreviewedGames);
       document.getElementById('btn-start-queue')?.addEventListener('click', processAnalysisQueueSequentially);
       document.getElementById('btn-stop-queue')?.addEventListener('click', stopAnalysisQueue);
-      document.getElementById('btn-clear-queue')?.addEventListener('click', clearAnalysisQueue);
+      document.getElementById('btn-clear-queue')?.addEventListener('click', openClearQueueConfirmModal);
+      document.getElementById('btn-header-queue-toggle')?.addEventListener('click', () => {
+        if (state.queueRunning) {
+          stopAnalysisQueue();
+        } else if (state.analysisQueue.length > 0) {
+          processAnalysisQueueSequentially();
+        }
+      });
+      document.getElementById('btn-header-queue-clear')?.addEventListener('click', openClearQueueConfirmModal);
+
+      const clearQueueModal = document.getElementById('confirm-clear-queue-modal');
+      document.getElementById('confirm-clear-queue-close')?.addEventListener('click', closeClearQueueConfirmModal);
+      document.getElementById('confirm-clear-queue-cancel')?.addEventListener('click', closeClearQueueConfirmModal);
+      document.getElementById('confirm-clear-queue-proceed')?.addEventListener('click', () => {
+        closeClearQueueConfirmModal();
+        clearAnalysisQueue();
+      });
+      clearQueueModal?.addEventListener('click', (ev) => {
+        if (ev.target === clearQueueModal) closeClearQueueConfirmModal();
+      });
+
+      window.addEventListener('popstate', handleRoutePopState);
 
       document.getElementById('graph-from-date')?.addEventListener('change', () => renderGamesClassificationsGraph(false));
       document.getElementById('graph-to-date')?.addEventListener('change', () => renderGamesClassificationsGraph(false));
@@ -10226,10 +11002,42 @@
         renderGamesClassificationsGraph(false);
       });
 
-      document.getElementById('btn-back-to-games')?.addEventListener('click', closeGameReviewSubview);
+      document.getElementById('btn-back-to-games')?.addEventListener('click', () => {
+        closeGameReviewSubview({ updateHistory: true, preferHistoryBack: true });
+      });
+      document.getElementById('btn-rev-copy-pgn')?.addEventListener('click', async () => {
+        const outEl = document.getElementById('rev-pgn-output');
+        const labelEl = document.getElementById('rev-copy-pgn-label');
+        const pgn = outEl?.value?.trim() || '';
+        if (!pgn) return;
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(pgn);
+            copied = true;
+          } catch (e) { }
+        }
+        if (!copied && outEl) {
+          try {
+            outEl.focus();
+            outEl.select();
+            copied = Boolean(document.execCommand('copy'));
+          } catch (e) { }
+        }
+        showToast('Position PGN copied to clipboard.', 'success');
+        if (labelEl) {
+          labelEl.textContent = 'Copied!';
+          if (labelEl._copyResetTimer) clearTimeout(labelEl._copyResetTimer);
+          labelEl._copyResetTimer = setTimeout(() => {
+            labelEl.textContent = 'Copy PGN';
+            labelEl._copyResetTimer = null;
+          }, 1500);
+        }
+      });
       document.getElementById('btn-review-flip-board')?.addEventListener('click', () => {
         state.gameReview.flipped = !state.gameReview.flipped;
         renderReviewChessboard();
+        renderReviewPlayerBars();
         const top = state.gameReview.displayedLines?.[0];
         if (top) {
           updateEvalBarUI('review', top.whiteCp, top.scoreLabel, state.gameReview.flipped);
@@ -10311,7 +11119,7 @@
             { aborted: false }
           );
           if (result && state.gameReview.activeGame?.game_url === targetUrl) {
-            openGameReviewByUrl(targetUrl, state.gameReview.currentPly);
+            openGameReviewByUrl(targetUrl, state.gameReview.currentPly, { historyMode: 'replace' });
             showToast(`Full-Game Review complete at Depth ${d}!`, 'success');
           }
         } catch (err) {
@@ -10320,6 +11128,13 @@
       });
 
       document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          const cqModal = document.getElementById('confirm-clear-queue-modal');
+          if (cqModal && !cqModal.classList.contains('hidden')) {
+            closeClearQueueConfirmModal();
+            return;
+          }
+        }
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -10389,9 +11204,25 @@
 
       updatePerspectiveToggleUI();
       syncCustomDatePickerUI();
+      renderQueueControlsAndDropdown();
       applyGlobalDateRangeFilter(false);
       startEngineAnalysisForCurrentBoard();
       refreshStorageStatsAsync();
+
+      const initialMatchId = getMatchIdFromLocationPathname(window.location.pathname);
+      if (initialMatchId) {
+        state.preMatchLocationPath = '/';
+        const targetUrl = findGameUrlByMatchId(initialMatchId);
+        if (targetUrl) {
+          switchMainTab('games', { keepUrl: true });
+          openGameReviewByUrl(targetUrl, 0, { historyMode: 'replace' });
+        } else {
+          if (canUseHistoryPathRouting()) {
+            try { window.history.replaceState({ view: 'games' }, '', '/'); } catch (e) { }
+          }
+          showToast('Match not found in local database yet — sync games first.', 'info');
+        }
+      }
 
       if (state.db && state.pendingPositionRebuildMode) {
         const mode = state.pendingPositionRebuildMode;
@@ -10446,10 +11277,15 @@
         'btn-start-queue': 'queue_start',
         'btn-stop-queue': 'queue_stop',
         'btn-clear-queue': 'queue_clear',
+        'btn-header-queue-toggle': 'header_queue_toggle',
+        'btn-header-queue-clear': 'header_queue_clear',
+        'confirm-clear-queue-proceed': 'queue_clear_confirm',
+        'confirm-clear-queue-cancel': 'queue_clear_cancel',
         'btn-toggle-queue-dropdown': 'queue_dropdown_toggle',
         'btn-move-types-help': 'help_move_types',
         'btn-graph-move-types-help': 'help_move_types',
         'btn-back-to-games': 'review_back_to_games',
+        'btn-rev-copy-pgn': 'review_copy_pgn',
         'btn-graph-full-range': 'graph_full_range',
         'btn-graph-preset-eval-shift': 'graph_preset_eval_shift',
         'btn-graph-preset-standard': 'graph_preset_standard',
