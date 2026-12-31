@@ -245,6 +245,68 @@
       outline-offset: -3px;
     }
 
+    .sq-legal-move::after {
+      content: '';
+      position: absolute;
+      width: 28%;
+      height: 28%;
+      border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.82);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.28);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .sq-legal-capture::after {
+      content: '';
+      position: absolute;
+      width: 84%;
+      height: 84%;
+      border-radius: 9999px;
+      border: 4px solid rgba(244, 63, 94, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.3);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .castle-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 0.2rem;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 0.7rem 0.7rem;
+    }
+
+    .castle-cb-white {
+      background-color: #e2e8f0;
+      border: 1.5px solid #64748b;
+    }
+
+    .castle-cb-white:checked {
+      background-color: #ffffff;
+      border-color: #0f172a;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230f172a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E");
+    }
+
+    .castle-cb-black {
+      background-color: #26221e;
+      border: 1.5px solid #64748b;
+    }
+
+    .castle-cb-black:checked {
+      background-color: #09090b;
+      border-color: #e4dbd0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E");
+    }
+
     .chess-piece {
       cursor: grab;
       will-change: transform;
@@ -1155,9 +1217,13 @@
           </div>
 
           <div class="flex items-center gap-1.5 text-xs">
-            <button id="btn-undo-path" type="button" title="Undo last move (Left Arrow)"
-              class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 font-mono text-[11px] transition cursor-pointer">
+            <button id="btn-undo-path" type="button" title="Undo last move (Left Arrow)" disabled
+              class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 font-mono text-[11px] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
               ← Undo
+            </button>
+            <button id="btn-redo-path" type="button" title="Redo move (Right Arrow)" disabled
+              class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 font-mono text-[11px] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+              Redo →
             </button>
             <button id="btn-flip-board" type="button"
               class="px-2 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-750 border border-slate-700 text-slate-200 text-[11px] font-medium transition cursor-pointer">
@@ -1220,17 +1286,21 @@
                 </select>
               </label>
 
-              <div
-                class="flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-obsidian-950 border border-slate-800 rounded-md px-2 py-0.5"
-                title="Castling rights">
-                <label class="cursor-pointer flex items-center gap-0.5"><input type="checkbox" id="castle-K" checked
-                    class="accent-accent-500">K</label>
-                <label class="cursor-pointer flex items-center gap-0.5"><input type="checkbox" id="castle-Q" checked
-                    class="accent-accent-500">Q</label>
-                <label class="cursor-pointer flex items-center gap-0.5"><input type="checkbox" id="castle-k" checked
-                    class="accent-accent-500">k</label>
-                <label class="cursor-pointer flex items-center gap-0.5"><input type="checkbox" id="castle-q" checked
-                    class="accent-accent-500">q</label>
+              <div class="flex items-center gap-1.5" title="Castling rights">
+                <div data-castle-group="white" title="White castling rights (K: kingside, Q: queenside)"
+                  class="bg-slate-100 border border-slate-300 text-slate-950 rounded-md px-1.5 py-0.5 flex items-center gap-1.5 font-mono text-[11px] font-bold">
+                  <label class="cursor-pointer flex items-center gap-1"><input type="checkbox" id="castle-K" checked
+                      class="castle-cb castle-cb-white"><span>K</span></label>
+                  <label class="cursor-pointer flex items-center gap-1"><input type="checkbox" id="castle-Q" checked
+                      class="castle-cb castle-cb-white"><span>Q</span></label>
+                </div>
+                <div data-castle-group="black" title="Black castling rights (k: kingside, q: queenside)"
+                  class="bg-[#0e0d0c] border border-slate-600 text-slate-100 rounded-md px-1.5 py-0.5 flex items-center gap-1.5 font-mono text-[11px] font-bold">
+                  <label class="cursor-pointer flex items-center gap-1"><input type="checkbox" id="castle-k" checked
+                      class="castle-cb castle-cb-black"><span>k</span></label>
+                  <label class="cursor-pointer flex items-center gap-1"><input type="checkbox" id="castle-q" checked
+                      class="castle-cb castle-cb-black"><span>q</span></label>
+                </div>
               </div>
             </div>
           </div>
@@ -1552,8 +1622,12 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button id="btn-rev-branch-undo" type="button"
-                class="px-2 py-0.5 rounded bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-mono text-slate-200 cursor-pointer">
+                class="px-2 py-0.5 rounded bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-mono text-slate-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
                 ← Undo Move
+              </button>
+              <button id="btn-rev-branch-redo" type="button" disabled
+                class="px-2 py-0.5 rounded bg-obsidian-900 hover:bg-obsidian-800 border border-slate-700 text-[11px] font-mono text-slate-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                Redo Move →
               </button>
               <button id="btn-rev-branch-exit" type="button"
                 class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[11px] font-semibold text-white cursor-pointer">
@@ -2466,6 +2540,7 @@
       highlightFrom: null,
       highlightTo: null,
       pathHistory: [{ fen: START_FEN, san: 'Start', uci: '' }],
+      pathRedoStack: [],
 
       // Engine State
       engineWorker: null,
@@ -5328,6 +5403,7 @@
         state.epSquare = getCanonicalEnPassantSquare(tempParts[0], state.turn, state.epSquare);
       }
       const newFen = buildFenFromBoardState();
+      state.pathRedoStack = [];
       if (resetHistory) {
         state.pathHistory = [{ fen: newFen, san: 'Start', uci: '' }];
       } else {
@@ -5378,12 +5454,63 @@
       });
     }
 
+    function getLegalTargetsForExplorerSquare(fromSq) {
+      const empty = { quiet: [], captures: [] };
+      if (!fromSq) return empty;
+      const piece = state.board[fromSq];
+      if (!piece || piece[0] !== state.turn) return empty;
+      const chess = new Chess();
+      if (!chess.load(buildFenFromBoardState())) return empty;
+      const moves = chess.moves({ square: fromSq, verbose: true });
+      const quietSet = new Set();
+      const captureSet = new Set();
+      for (const mv of moves) {
+        const isCapture = Boolean(mv.captured) || (typeof mv.flags === 'string' && (mv.flags.includes('c') || mv.flags.includes('e')));
+        if (isCapture) captureSet.add(mv.to);
+        else quietSet.add(mv.to);
+      }
+      return { quiet: [...quietSet], captures: [...captureSet] };
+    }
+
+    function clearExplorerLegalMoveHighlightsInPlace() {
+      const boardEl = document.getElementById('chessboard');
+      if (!boardEl) return;
+      boardEl.querySelectorAll('.sq-legal-move, .sq-legal-capture').forEach(el => {
+        el.classList.remove('sq-legal-move', 'sq-legal-capture');
+        delete el.dataset.legalTarget;
+      });
+    }
+
+    function applyExplorerLegalMoveHighlightsInPlace(fromSq) {
+      clearExplorerLegalMoveHighlightsInPlace();
+      const boardEl = document.getElementById('chessboard');
+      if (!boardEl || !fromSq) return;
+      const targets = getLegalTargetsForExplorerSquare(fromSq);
+      targets.quiet.forEach(sq => {
+        const el = boardEl.querySelector(`[data-sq="${sq}"]`);
+        if (el) {
+          el.classList.add('sq-legal-move');
+          el.dataset.legalTarget = 'move';
+        }
+      });
+      targets.captures.forEach(sq => {
+        const el = boardEl.querySelector(`[data-sq="${sq}"]`);
+        if (el) {
+          el.classList.add('sq-legal-capture');
+          el.dataset.legalTarget = 'capture';
+        }
+      });
+    }
+
     function renderChessboard() {
       const boardEl = document.getElementById('chessboard');
       if (!boardEl) return;
 
       const ranksOrder = state.flipped ? [...RANKS].reverse() : RANKS;
       const filesOrder = state.flipped ? [...FILES].reverse() : FILES;
+      const legalTargets = state.selectedSquare ? getLegalTargetsForExplorerSquare(state.selectedSquare) : { quiet: [], captures: [] };
+      const legalQuietSet = new Set(legalTargets.quiet);
+      const legalCaptureSet = new Set(legalTargets.captures);
       let html = '';
 
       for (let rIdx = 0; rIdx < 8; rIdx++) {
@@ -5401,6 +5528,15 @@
           else if (state.highlightFrom === sq) extraClass += ' sq-highlight-from';
           else if (state.highlightTo === sq) extraClass += ' sq-highlight-to';
 
+          let legalAttr = '';
+          if (legalCaptureSet.has(sq)) {
+            extraClass += ' sq-legal-capture';
+            legalAttr = ' data-legal-target="capture"';
+          } else if (legalQuietSet.has(sq)) {
+            extraClass += ' sq-legal-move';
+            legalAttr = ' data-legal-target="move"';
+          }
+
           const coordTextColor = isLight ? 'text-slate-700/80' : 'text-slate-100/85';
           const rankLabel = fIdx === 0 ? `<span class="absolute top-0.5 left-1 text-[10px] font-mono font-bold ${coordTextColor} pointer-events-none">${rank}</span>` : '';
           const fileLabel = rIdx === 7 ? `<span class="absolute bottom-0.5 right-1 text-[10px] font-mono font-bold ${coordTextColor} pointer-events-none">${file}</span>` : '';
@@ -5409,7 +5545,7 @@
             : '';
 
           html += `
-            <div data-sq="${sq}" class="board-square relative flex items-center justify-center ${extraClass}">
+            <div data-sq="${sq}"${legalAttr} class="board-square relative flex items-center justify-center ${extraClass}">
               ${rankLabel}
               ${fileLabel}
               ${pieceHtml}
@@ -5483,6 +5619,11 @@
         activeDragSourceSq = pieceEl.dataset.fromSq;
         activeDragPalettePiece = null;
         droppedInsideBoard = false;
+        if (state.selectedSquare && state.selectedSquare !== activeDragSourceSq) {
+          boardEl.querySelector(`[data-sq="${state.selectedSquare}"]`)?.classList.remove('sq-selected');
+          state.selectedSquare = null;
+        }
+        applyExplorerLegalMoveHighlightsInPlace(activeDragSourceSq);
         document.body.classList.add('is-dragging-piece');
         ev.dataTransfer.effectAllowed = 'move';
         ev.dataTransfer.setData('text/plain', JSON.stringify({ fromSq: activeDragSourceSq }));
@@ -5513,6 +5654,7 @@
       boardEl.addEventListener('drop', (ev) => {
         ev.preventDefault();
         markBoardInteractionEnded();
+        clearExplorerLegalMoveHighlightsInPlace();
         droppedInsideBoard = true;
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
@@ -5538,6 +5680,7 @@
 
       boardEl.addEventListener('dragend', () => {
         markBoardInteractionEnded();
+        clearExplorerLegalMoveHighlightsInPlace();
         document.body.classList.remove('is-dragging-piece');
         if (lastHoverSq) {
           boardEl.querySelector(`[data-sq="${lastHoverSq}"]`)?.classList.remove('sq-drag-over');
@@ -5630,54 +5773,83 @@
       attemptBoardMoveOrPlacement(from, to, null);
     }
 
+    function updateExplorerUndoRedoButtonsUI() {
+      const undoBtn = document.getElementById('btn-undo-path');
+      const redoBtn = document.getElementById('btn-redo-path');
+      if (undoBtn) undoBtn.disabled = state.pathHistory.length <= 1;
+      if (redoBtn) redoBtn.disabled = state.pathRedoStack.length === 0;
+    }
+
     function renderPathBreadcrumbs() {
       const container = document.getElementById('path-breadcrumbs');
-      if (!container) return;
-      container.innerHTML = state.pathHistory
-        .map((step, idx) => {
-          const isCurrent = idx === state.pathHistory.length - 1;
-          return `
-            ${idx > 0 ? '<span class="text-slate-600">›</span>' : ''}
-            <button
-              type="button"
-              data-path-idx="${idx}"
-              class="px-1.5 py-0.5 rounded transition cursor-pointer ${isCurrent
-              ? 'bg-accent-500/20 text-accent-300 font-bold border border-accent-500/40'
-              : 'text-slate-400 hover:text-white hover:bg-obsidian-800'
-            }"
-            >
-              ${escapeHtml(step.san)}
-            </button>
-          `;
-        })
-        .join('');
+      if (container) {
+        container.innerHTML = state.pathHistory
+          .map((step, idx) => {
+            const isCurrent = idx === state.pathHistory.length - 1;
+            return `
+              ${idx > 0 ? '<span class="text-slate-600">›</span>' : ''}
+              <button
+                type="button"
+                data-path-idx="${idx}"
+                class="px-1.5 py-0.5 rounded transition cursor-pointer ${isCurrent
+                ? 'bg-accent-500/20 text-accent-300 font-bold border border-accent-500/40'
+                : 'text-slate-400 hover:text-white hover:bg-obsidian-800'
+              }"
+              >
+                ${escapeHtml(step.san)}
+              </button>
+            `;
+          })
+          .join('');
 
-      container.querySelectorAll('[data-path-idx]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = parseInt(btn.dataset.pathIdx, 10);
-          if (Number.isNaN(idx) || idx < 0 || idx >= state.pathHistory.length) return;
-          state.pathHistory = state.pathHistory.slice(0, idx + 1);
-          const target = state.pathHistory[idx];
-          loadFenIntoBoardState(target.fen);
-          state.selectedSquare = null;
-          state.highlightFrom = target.uci ? target.uci.slice(0, 2) : null;
-          state.highlightTo = target.uci ? target.uci.slice(2, 4) : null;
-          renderChessboard();
-          renderPathBreadcrumbs();
-          renderRecordedMovesStatsForCurrentPosition();
-          startEngineAnalysisForCurrentBoard();
+        container.querySelectorAll('[data-path-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.pathIdx, 10);
+            if (Number.isNaN(idx) || idx < 0 || idx >= state.pathHistory.length) return;
+            if (idx < state.pathHistory.length - 1) {
+              for (let k = state.pathHistory.length - 1; k > idx; k--) {
+                state.pathRedoStack.push(state.pathHistory[k]);
+              }
+            }
+            state.pathHistory = state.pathHistory.slice(0, idx + 1);
+            const target = state.pathHistory[idx];
+            loadFenIntoBoardState(target.fen);
+            state.selectedSquare = null;
+            state.highlightFrom = target.uci ? target.uci.slice(0, 2) : null;
+            state.highlightTo = target.uci ? target.uci.slice(2, 4) : null;
+            renderChessboard();
+            renderPathBreadcrumbs();
+            renderRecordedMovesStatsForCurrentPosition();
+            startEngineAnalysisForCurrentBoard();
+          });
         });
-      });
+      }
+      updateExplorerUndoRedoButtonsUI();
     }
 
     function undoLastExplorerMove() {
       if (state.pathHistory.length <= 1) return;
-      state.pathHistory.pop();
+      const popped = state.pathHistory.pop();
+      if (popped) state.pathRedoStack.push(popped);
       const prev = state.pathHistory[state.pathHistory.length - 1];
       loadFenIntoBoardState(prev.fen);
       state.selectedSquare = null;
       state.highlightFrom = prev.uci ? prev.uci.slice(0, 2) : null;
       state.highlightTo = prev.uci ? prev.uci.slice(2, 4) : null;
+      renderChessboard();
+      renderPathBreadcrumbs();
+      renderRecordedMovesStatsForCurrentPosition();
+      startEngineAnalysisForCurrentBoard();
+    }
+
+    function redoLastExplorerMove() {
+      if (!state.pathRedoStack.length) return;
+      const nextStep = state.pathRedoStack.pop();
+      state.pathHistory.push(nextStep);
+      loadFenIntoBoardState(nextStep.fen);
+      state.selectedSquare = null;
+      state.highlightFrom = nextStep.uci ? nextStep.uci.slice(0, 2) : null;
+      state.highlightTo = nextStep.uci ? nextStep.uci.slice(2, 4) : null;
       renderChessboard();
       renderPathBreadcrumbs();
       renderRecordedMovesStatsForCurrentPosition();
@@ -8747,7 +8919,7 @@
 
       const topColor = gr.flipped ? 'w' : 'b';
       const bottomColor = gr.flipped ? 'b' : 'w';
-      const isBranch = gr.branchFens.length > 0;
+      const isBranch = gr.branchFens.length > 0 && gr.branchCursor >= 0;
       const clockPly = (isBranch && gr.branchBasePly !== null) ? gr.branchBasePly : gr.currentPly;
       const clk = gr.clockTimeline?.clocksAtPly?.[clockPly] || { whiteSec: null, blackSec: null };
       const lastTiming = clockPly > 0 ? gr.clockTimeline?.moveTimings?.[clockPly - 1] : null;
@@ -9165,8 +9337,14 @@
       const movesText = document.getElementById('rev-branch-moves-text');
       const plyInd = document.getElementById('rev-ply-indicator');
       const moveTitle = document.getElementById('rev-active-move-title');
+      const branchUndoBtn = document.getElementById('btn-rev-branch-undo');
+      const branchRedoBtn = document.getElementById('btn-rev-branch-redo');
 
-      if (gr.branchFens.length > 0 && gr.branchCursor >= 0) {
+      const hasBranch = gr.branchFens.length > 0;
+      if (branchUndoBtn) branchUndoBtn.disabled = !hasBranch || gr.branchCursor < 0;
+      if (branchRedoBtn) branchRedoBtn.disabled = !hasBranch || gr.branchCursor >= gr.branchFens.length - 1;
+
+      if (hasBranch && gr.branchCursor >= 0) {
         if (banner) banner.classList.remove('hidden');
         if (movesText) movesText.textContent = gr.branchSans.join(' → ');
         const basePly = gr.branchBasePly ?? gr.currentPly;
@@ -9177,7 +9355,14 @@
         if (plyInd) plyInd.textContent = `${basePly} + ${gr.branchCursor + 1} / ${gr.branchFens.length}`;
         if (moveTitle) moveTitle.textContent = `Branch: ${moveNum}${dots} ${san}`;
       } else {
-        if (banner) banner.classList.add('hidden');
+        if (banner) {
+          if (hasBranch) {
+            banner.classList.remove('hidden');
+            if (movesText) movesText.textContent = `Base position (Redo: ${gr.branchSans.join(' → ')})`;
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
         if (plyInd) plyInd.textContent = `${gr.currentPly} / ${gr.fens.length - 1}`;
         if (moveTitle) {
           if (gr.currentPly === 0) {
@@ -9219,7 +9404,7 @@
       const gr = state.gameReview;
       if (!gr.activeGame) return;
       const arrows = [];
-      if (gr.branchFens.length === 0 && gr.currentPly > 0) {
+      if (!(gr.branchFens.length > 0 && gr.branchCursor >= 0) && gr.currentPly > 0) {
         const playedUci = gr.moves[gr.currentPly - 1]?.uci;
         const bestPrevUci = gr.posAnalyses[gr.currentPly - 1]?.lines?.[0]?.uciMoves?.[0];
         if (playedUci) arrows.push({ uci: playedUci, color: '#38bdf8', width: 10, opacity: 0.78 });
@@ -9456,20 +9641,20 @@
 
     function undoReviewBranchMove() {
       const gr = state.gameReview;
-      if (gr.branchFens.length <= 1 || gr.branchCursor <= 0) {
-        exitReviewBranch();
-        return;
-      }
-      gr.branchFens = gr.branchFens.slice(0, gr.branchCursor);
-      gr.branchSans = gr.branchSans.slice(0, gr.branchCursor);
-      gr.branchUcis = gr.branchUcis.slice(0, gr.branchCursor);
-      gr.branchCursor = gr.branchFens.length - 1;
+      if (!gr.activeGame || gr.branchFens.length === 0 || gr.branchCursor < 0) return;
+      gr.branchCursor -= 1;
       gr.selectedSquare = null;
       updateReviewBranchHeaderUI();
       renderReviewPlayerBars();
       renderReviewMovesList();
       const activePos = getActiveReviewPosition();
-      if (activePos) prepareAndStartReviewAnalysis(activePos.fen, true);
+      if (activePos) prepareAndStartReviewAnalysis(activePos.fen, activePos.isBranch);
+    }
+
+    function redoReviewBranchMove() {
+      const gr = state.gameReview;
+      if (!gr.activeGame || gr.branchFens.length === 0 || gr.branchCursor >= gr.branchFens.length - 1) return;
+      jumpToReviewBranchIndex(gr.branchCursor + 1);
     }
 
     function exitReviewBranch() {
@@ -9581,6 +9766,7 @@
       if (!container) return;
 
       const hasBranch = gr.branchFens.length > 0;
+      const isOnBranchMove = hasBranch && gr.branchCursor >= 0;
       const branchBlockHtml = hasBranch ? buildReviewInlineBranchHtml(gr) : '';
       const itemsHtml = [];
 
@@ -9590,7 +9776,7 @@
 
       gr.moves.forEach((mv, idx) => {
         const ply = idx + 1;
-        const isActive = gr.currentPly === ply && !hasBranch;
+        const isActive = gr.currentPly === ply && !isOnBranchMove;
         const isBranchBase = hasBranch && gr.branchBasePly === ply;
         const clsKey = resolveMoveClassification(mv, idx, gr.posAnalyses);
         const mc = clsKey ? MC_MAP[clsKey] : null;
@@ -10857,6 +11043,7 @@
       document.getElementById('tab-btn-graphs')?.addEventListener('click', () => switchMainTab('graphs'));
 
       document.getElementById('btn-undo-path')?.addEventListener('click', undoLastExplorerMove);
+      document.getElementById('btn-redo-path')?.addEventListener('click', redoLastExplorerMove);
       document.getElementById('btn-flip-board')?.addEventListener('click', () => {
         state.flipped = !state.flipped;
         renderChessboard();
@@ -11085,8 +11272,8 @@
       document.getElementById('btn-rev-prev')?.addEventListener('click', () => {
         const gr = state.gameReview;
         if (gr.branchFens.length > 0) {
-          if (gr.branchCursor > 0) jumpToReviewBranchIndex(gr.branchCursor - 1);
-          else exitReviewBranch();
+          if (gr.branchCursor >= 0) undoReviewBranchMove();
+          else jumpToReviewPly(gr.currentPly - 1);
         } else {
           jumpToReviewPly(gr.currentPly - 1);
         }
@@ -11094,7 +11281,7 @@
       document.getElementById('btn-rev-next')?.addEventListener('click', () => {
         const gr = state.gameReview;
         if (gr.branchFens.length > 0) {
-          if (gr.branchCursor < gr.branchFens.length - 1) jumpToReviewBranchIndex(gr.branchCursor + 1);
+          if (gr.branchCursor < gr.branchFens.length - 1) redoReviewBranchMove();
         } else {
           jumpToReviewPly(gr.currentPly + 1);
         }
@@ -11104,6 +11291,7 @@
       });
 
       document.getElementById('btn-rev-branch-undo')?.addEventListener('click', undoReviewBranchMove);
+      document.getElementById('btn-rev-branch-redo')?.addEventListener('click', redoReviewBranchMove);
       document.getElementById('btn-rev-branch-exit')?.addEventListener('click', exitReviewBranch);
 
       document.getElementById('btn-reanalyze-game')?.addEventListener('click', () => {
@@ -11167,21 +11355,24 @@
           if (ev.key === 'ArrowLeft') {
             ev.preventDefault();
             undoLastExplorerMove();
+          } else if (ev.key === 'ArrowRight') {
+            ev.preventDefault();
+            redoLastExplorerMove();
           }
         } else if (state.activeTab === 'games' && state.gameReview.activeGame) {
           const gr = state.gameReview;
           if (ev.key === 'ArrowLeft') {
             ev.preventDefault();
             if (gr.branchFens.length > 0) {
-              if (gr.branchCursor > 0) jumpToReviewBranchIndex(gr.branchCursor - 1);
-              else exitReviewBranch();
+              if (gr.branchCursor >= 0) undoReviewBranchMove();
+              else jumpToReviewPly(gr.currentPly - 1);
             } else {
               jumpToReviewPly(gr.currentPly - 1);
             }
           } else if (ev.key === 'ArrowRight') {
             ev.preventDefault();
             if (gr.branchFens.length > 0) {
-              if (gr.branchCursor < gr.branchFens.length - 1) jumpToReviewBranchIndex(gr.branchCursor + 1);
+              if (gr.branchCursor < gr.branchFens.length - 1) redoReviewBranchMove();
             } else {
               jumpToReviewPly(gr.currentPly + 1);
             }
@@ -11295,6 +11486,9 @@
         'btn-load-sf19-cache': 'engine_load_cache',
         'btn-storage-info': 'storage_info_click',
         'btn-undo-path': 'paths_undo',
+        'btn-redo-path': 'paths_redo',
+        'btn-rev-branch-undo': 'review_branch_undo',
+        'btn-rev-branch-redo': 'review_branch_redo',
         'btn-flip-board': 'paths_flip',
         'btn-reset-board': 'paths_reset',
         'btn-clear-board': 'paths_clear',
