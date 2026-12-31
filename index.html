@@ -248,13 +248,11 @@
     .sq-legal-move::after {
       content: '';
       position: absolute;
-      width: 28%;
-      height: 28%;
-      border-radius: 9999px;
-      background-color: rgba(16, 185, 129, 0.82);
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.28);
+      inset: 0;
+      background-color: rgba(16, 185, 129, 0.38);
+      box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.55);
       pointer-events: none;
-      z-index: 5;
+      z-index: 2;
     }
 
     .sq-legal-capture::after {
