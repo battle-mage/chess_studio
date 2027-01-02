@@ -4862,6 +4862,22 @@
       return { minYm, maxYm };
     }
 
+    function formatArchiveMonthLabel(archiveUrl) {
+      const m = String(archiveUrl || '').match(/\/games\/(\d{4})\/(\d{2})$/);
+      if (!m) return '';
+      const monthIdx = parseInt(m[2], 10) - 1;
+      if (monthIdx < 0 || monthIdx > 11) return '';
+      return `${CAL_MONTH_SHORT[monthIdx]} ${m[1]}`;
+    }
+
+    function formatChessComSyncProgressLabel(currentMonthLabel, currentIdx, totalCount, lastMonthLabel, newlyIndexed) {
+      const gamesWord = newlyIndexed === 1 ? 'new game' : 'new games';
+      if (currentMonthLabel && lastMonthLabel) {
+        return `Syncing: ${currentMonthLabel} - #${currentIdx} / #${totalCount} - ${lastMonthLabel}, ${newlyIndexed} ${gamesWord}`;
+      }
+      return `Syncing: #${currentIdx} / #${totalCount}, ${newlyIndexed} ${gamesWord}`;
+    }
+
     async function syncGamesFromChessCom() {
       const rawUser = document.getElementById('chesscom-username')?.value?.trim();
       if (!rawUser) {
@@ -4938,10 +4954,12 @@
         `);
 
         const totalArcs = Math.max(1, targetArchives.length);
+        const lastMonthLabel = targetArchives.length > 0 ? formatArchiveMonthLabel(targetArchives[targetArchives.length - 1]) : '';
         for (let i = 0; i < targetArchives.length; i++) {
           const archiveUrl = targetArchives[i];
+          const curMonthLabel = formatArchiveMonthLabel(archiveUrl);
           const basePct = 10 + (i / totalArcs) * 84;
-          const labelTxt = `Syncing archive ${i + 1}/${targetArchives.length} (${newlyIndexed} new games)...`;
+          const labelTxt = formatChessComSyncProgressLabel(curMonthLabel, i + 1, targetArchives.length, lastMonthLabel, newlyIndexed);
           if (statusBar) statusBar.textContent = labelTxt;
           setGlobalLoadingProgress(labelTxt, basePct);
 
@@ -4997,7 +5015,7 @@
             }
 
             const subPct = 10 + ((i + gIdx / Math.max(1, monthGames.length)) / totalArcs) * 84;
-            const progLabel = `Syncing archive ${i + 1}/${targetArchives.length} • ${gIdx}/${monthGames.length} checked (${newlyIndexed} new)...`;
+            const progLabel = formatChessComSyncProgressLabel(curMonthLabel, i + 1, targetArchives.length, lastMonthLabel, newlyIndexed);
             if (statusBar) statusBar.textContent = progLabel;
             setGlobalLoadingProgress(progLabel, subPct);
             await yieldToBrowserFrame();
